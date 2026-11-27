@@ -183,6 +183,22 @@ impl StudyView {
             self.meta().short.to_string()
         }
     }
+
+    /// The same, with a source that reads another indicator's plot naming
+    /// that study and plot (needs the chart they're on).
+    pub fn title_in(&self, with_inputs: bool, chart: &Chart) -> String {
+        let show = |_: &str, text: &str| -> Option<String> {
+            let (uid, plot) = parse_study_source(text)?;
+            let s = chart.studies.iter().find(|s| s.uid == uid)?;
+            Some(format!("{} {}", s.meta().short, s.meta().plots.get(plot)?.title))
+        };
+        let s = self.inst.inputs.summary_with(self.meta(), show);
+        if with_inputs && !s.is_empty() {
+            format!("{} {s}", self.meta().short)
+        } else {
+            self.meta().short.to_string()
+        }
+    }
 }
 
 /// Price-scale state of one pane.

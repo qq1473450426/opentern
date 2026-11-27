@@ -32,10 +32,23 @@ impl App {
             let mut remove_study = None;
             let mut settings = None;
             let ids: Vec<u64> = self.chart.studies.iter().map(|s| s.uid).collect();
+            // Titles need the whole chart (a source may name another study's
+            // plot), so make them before taking the row's study mutably.
+            let titles: Vec<(u64, String)> = self
+                .chart
+                .studies
+                .iter()
+                .map(|s| (s.uid, s.title_in(true, &self.chart)))
+                .collect();
             for uid in ids {
                 let Some(s) = self.chart.studies.iter_mut().find(|s| s.uid == uid) else {
                     continue;
                 };
+                let title = titles
+                    .iter()
+                    .find(|(u, _)| *u == uid)
+                    .map(|(_, t)| t.as_str())
+                    .unwrap_or("");
                 // Buttons first (right to left), then the name in what's left.
                 ui.horizontal(|ui| {
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
@@ -50,7 +63,6 @@ impl App {
                             s.visible = !s.visible;
                         }
                         ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
-                            let title = s.title(true);
                             ui.add(egui::Label::new(format!("{}  {title}", ph::FUNCTION)).truncate())
                                 .on_hover_text(title);
                         });
@@ -160,7 +172,7 @@ impl App {
         row(ui, tr("Volume"), format::compact_for(b.volume, &c.symbol));
         for s in &c.studies {
             ui.add_space(4.0);
-            let title = s.title(true);
+            let title = s.title_in(true, c);
             ui.add(egui::Label::new(egui::RichText::new(&title).font(theme::medium(12.5))).truncate())
                 .on_hover_text(&title);
             for (pi, spec) in s.meta().plots.iter().enumerate() {
