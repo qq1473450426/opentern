@@ -120,6 +120,7 @@ pub(crate) fn env_of(s: &opentern_core::Symbol) -> Env {
         timezone: s.timezone.clone(),
         libraries: Vec::new(),
         feeds: Default::default(),
+        sources: Default::default(),
     }
 }
 
@@ -184,6 +185,7 @@ impl App {
         Env {
             libraries: self.pine_libraries(),
             feeds: self.feeds.clone(),
+            sources: self.chart.sources.clone(),
             ..env_of(s)
         }
     }
