@@ -487,6 +487,14 @@ fn from_feed(
         });
     };
     let bar = x.g.bar();
+    // A state that never saw this feed's start (the script ran before the
+    // feed loaded) can't be caught up on a forming bar: doing it here would
+    // replay the whole feed on every tick. Flag it and let the app run the
+    // script again over its history instead.
+    if x.g.forming && st.count == 0 && st.k == 0 {
+        x.g.needs_replay = true;
+        return Ok(V::Na);
+    }
     let (from, to) = (x.g.open_time(bar.time), x.g.close_time(bar.time));
     let opens = |st: &SecState, b: &Bar| open_in(st.tf, b.time, &st.tz, st.market);
     let mut fresh = false;
