@@ -1626,7 +1626,13 @@ impl App {
                 }
             }
             match job {
-                Some(j) => self.jobs.submit(j),
+                Some(j) => {
+                    if !self.jobs.submit(j) {
+                        // No worker could start; the studies stay stale and
+                        // the frame would only try again.
+                        break;
+                    }
+                }
                 None => break,
             }
         }

@@ -67,11 +67,12 @@ impl Jobs {
         }
         let (tx, job_rx) = crossbeam_channel::unbounded::<Job>();
         let (done_tx, rx) = crossbeam_channel::unbounded::<Done>();
+        let mut spawned = 0usize;
         for k in 0..self.max {
             let jobs = job_rx.clone();
             let out = done_tx.clone();
             let wake = self.wake.clone();
-            let _ = std::thread::Builder::new()
+            let spawned_thread = std::thread::Builder::new()
                 .name(format!("study-{k}"))
                 // A deep Pine script recurses a long way.
                 .stack_size(32 << 20)
@@ -79,10 +80,13 @@ impl Jobs {
                     for job in jobs {
                         let inst = run(&job);
                         if inst.is_none() {
-                            crate::diag::crumb(format!(
-                                "a study on chart {} panicked while running on a worker",
-                                job.chart
-                            ));
+                            // Logging must not take the worker down with it.
+                            let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                                crate::diag::crumb(format!(
+                                    "a study on chart {} panicked while running on a worker",
+                                    job.chart
+                                ));
+                            }));
                         }
                         let done = Done {
                             chart: job.chart,
@@ -93,10 +97,24 @@ impl Jobs {
                         if out.send(done).is_err() {
                             break;
                         }
-                        wake();
+                        // A window that is closing must not kill the worker.
+                        let w = wake.clone();
+                        let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(move || w()));
                     }
                 });
+            match spawned_thread {
+                Ok(_) => spawned += 1,
+                Err(e) => crate::diag::crumb(format!("couldn't start a study worker: {e}")),
+            }
         }
+        if spawned == 0 {
+            // Nothing can run: leave the pool closed and say why once. The
+            // studies stay stale (spare() == 0 would re-try every frame).
+            crate::diag::crumb("no study worker could start: script runs stay stale");
+            self.max = 0;
+            return;
+        }
+        self.max = spawned;
         self.pool = Some(Pool { tx, rx, running: 0 });
     }
 
@@ -108,12 +126,15 @@ impl Jobs {
         }
     }
 
-    pub fn submit(&mut self, job: Job) {
+    /// Queues a run; false when no worker could be started or left.
+    pub fn submit(&mut self, job: Job) -> bool {
         self.ensure_pool();
-        if let Some(p) = &mut self.pool
-            && p.tx.send(job).is_ok()
-        {
-            p.running += 1;
+        match &mut self.pool {
+            Some(p) if p.tx.send(job).is_ok() => {
+                p.running += 1;
+                true
+            }
+            _ => false,
         }
     }
 
@@ -146,4 +167,59 @@ pub(crate) fn run(job: &Job) -> Option<Instance> {
         inst
     }))
     .ok()
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use opentern_core::{Bar, Timeframe};
+
+    /// The pool starts with the first job, runs it and hands the instance
+    /// back with the chart/uid/generation it was made for.
+    #[test]
+    fn the_pool_runs_a_job_and_hands_it_back() {
+        let mut jobs = Jobs::new(std::sync::Arc::new(|| {}));
+        let script = opentern_pine::compile(
+            "//@version=6\nindicator(\"t\")\nplot(close * 2)",
+            "t.pine",
+            opentern_pine::Env::default(),
+        )
+        .unwrap();
+        let tf = Timeframe::parse("1h").unwrap();
+        let bars: Vec<Bar> = (0..20)
+            .map(|k| Bar {
+                time: k as i64 * 3_600_000,
+                open: 100.0,
+                high: 101.0,
+                low: 99.0,
+                close: 100.0 + k as f64,
+                volume: 1.0,
+            })
+            .collect();
+        let n = bars.len();
+        let job = Job {
+            chart: 1,
+            uid: 2,
+            generation: 3,
+            meta: script.meta(),
+            inputs: Inputs::default(),
+            factory: script.factory(),
+            bars,
+            sessions: vec![false; n],
+            tf,
+        };
+        assert!(jobs.submit(job));
+        assert!(jobs.busy());
+        let mut done = None;
+        for _ in 0..300 {
+            if let Some(d) = jobs.poll().into_iter().next() {
+                done = Some(d);
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        let done = done.expect("a finished run");
+        assert_eq!((done.chart, done.uid, done.generation), (1, 2, 3));
+        assert!(done.inst.is_some());
+        assert!(!jobs.busy());
+    }
 }
