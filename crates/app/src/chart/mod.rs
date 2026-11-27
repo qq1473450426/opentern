@@ -761,6 +761,7 @@ impl Chart {
             stale: false,
             job: None,
         });
+        self.break_source_cycles();
         self.recompute_study(self.studies.len() - 1);
         self.refresh_dependents(uid);
         self.touch();
@@ -806,6 +807,7 @@ impl Chart {
             stale: false,
             job: None,
         });
+        self.break_source_cycles();
         self.recompute_study(self.studies.len() - 1);
         self.refresh_dependents(uid);
         self.touch();
@@ -912,6 +914,10 @@ impl Chart {
             s.uid = want;
         }
         self.next_uid = self.next_uid.max(want + 1);
+        // Links elsewhere on the chart may already name this uid: they can
+        // run now that the study has it (and they are what could close a loop).
+        self.refresh_dependents(want);
+        self.break_source_cycles();
         want
     }
 
@@ -935,6 +941,120 @@ impl Chart {
                 _ => None,
             })
             .collect()
+    }
+
+    /// The uids of the studies this one's input.source values read.
+    fn source_uids(&self, i: usize) -> Vec<u64> {
+        self.study_sources(i)
+            .iter()
+            .filter_map(|key| parse_study_source(key).map(|(uid, _)| uid))
+            .collect()
+    }
+
+    /// Whether study `from` reads study `target`, directly or through others
+    /// (an input.source chain).
+    pub(crate) fn reaches(&self, from: u64, target: u64) -> bool {
+        self.reaches_in(from, target, &mut std::collections::HashSet::new())
+    }
+
+    fn reaches_in(&self, from: u64, target: u64, seen: &mut std::collections::HashSet<u64>) -> bool {
+        if from == target {
+            return true;
+        }
+        if !seen.insert(from) {
+            return false;
+        }
+        let Some(i) = self.studies.iter().position(|s| s.uid == from) else {
+            return false;
+        };
+        self.source_uids(i)
+            .into_iter()
+            .any(|v| self.reaches_in(v, target, seen))
+    }
+
+    /// Breaks input.source loops. Two indicators that read each other can never
+    /// settle (each waits for the other to run), and a saved layout or a
+    /// restored script can carry a loop from before the source picker stopped
+    /// offering one. The input that closes the loop goes back to a bar field.
+    fn break_source_cycles(&mut self) {
+        let mut changed = false;
+        loop {
+            let mut fixed = false;
+            'studies: for i in 0..self.studies.len() {
+                let me = self.studies[i].uid;
+                for v in self.source_uids(i) {
+                    if !(v == me || self.reaches(v, me)) {
+                        continue;
+                    }
+                    let Some(inputs) = self.reset_source_inputs(i, v) else {
+                        continue;
+                    };
+                    crate::diag::crumb(format!(
+                        "an input.source loop on chart {}: study {me} no longer reads {v}",
+                        self.id
+                    ));
+                    // Rebuild the instance from the fixed inputs; the loop
+                    // scans again in case another link still closes a cycle.
+                    self.studies[i].inst = self.studies[i].inst.with_inputs(&inputs);
+                    self.studies[i].generation += 1;
+                    changed = true;
+                    fixed = true;
+                    break 'studies;
+                }
+            }
+            if !fixed {
+                break;
+            }
+        }
+        if changed {
+            self.recompute_all();
+            self.touch();
+        }
+    }
+
+    /// Points the input.source values on study `i` that read `uid` at a bar
+    /// field, so the link cannot close a loop. The fixed inputs, or None.
+    fn reset_source_inputs(&self, i: usize, uid: u64) -> Option<Inputs> {
+        let s = self.studies.get(i)?;
+        let mut inputs = s.inst.inputs.clone();
+        let mut changed = false;
+        for spec in s
+            .meta()
+            .inputs
+            .iter()
+            .filter(|spec| matches!(spec.kind, InputKind::Source))
+        {
+            let Some(Value::Text(t)) = inputs.values.get(spec.id) else {
+                continue;
+            };
+            if parse_study_source(t).is_some_and(|(u, _)| u == uid) {
+                inputs.set(spec.id, Value::Text("close".to_string()));
+                changed = true;
+            }
+        }
+        changed.then_some(inputs)
+    }
+    /// Studies in dependency order: one that reads another's plots comes after
+    /// it. input.source loops are broken, so this always terminates.
+    fn study_order(&self) -> Vec<usize> {
+        let mut order: Vec<usize> = Vec::with_capacity(self.studies.len());
+        let mut left: Vec<usize> = (0..self.studies.len()).collect();
+        while !left.is_empty() {
+            let before = left.len();
+            let (ready, waiting): (Vec<usize>, Vec<usize>) = left.into_iter().partition(|i| {
+                self.source_uids(*i).iter().all(|u| {
+                    order.iter().any(|j| self.studies[*j].uid == *u) || !self.studies.iter().any(|s| s.uid == *u)
+                })
+            });
+            order.extend(ready);
+            left = waiting;
+            if left.len() == before {
+                // Should not happen (loops are broken): take them as they are.
+                order.append(&mut left);
+                break;
+            }
+        }
+        order
     }
 
     /// Fills `sources` with the plots a study is about to read.
@@ -1098,10 +1218,39 @@ impl Chart {
         // Keeps how the study is built (a script's factory, or outputs
         // that come from a Python process).
         let was = self.studies[i].inst.levels();
-        self.studies[i].inst = self.studies[i].inst.with_inputs(inputs);
+        // A link that would close a loop is not taken: the two studies would
+        // wait for each other and never run. (The dialog already stops the
+        // user from picking one; this covers saved layouts and scripts.)
+        let mut inputs = inputs.clone();
+        let mut looped = false;
+        for spec in self.studies[i]
+            .meta()
+            .inputs
+            .iter()
+            .filter(|spec| matches!(spec.kind, InputKind::Source))
+        {
+            let Some(Value::Text(t)) = inputs.values.get(spec.id) else {
+                continue;
+            };
+            let Some((v, _)) = parse_study_source(t) else {
+                continue;
+            };
+            if v == uid || self.reaches(v, uid) {
+                inputs.set(spec.id, Value::Text("close".to_string()));
+                looped = true;
+            }
+        }
+        if looped {
+            crate::diag::crumb(format!(
+                "an input.source loop on chart {}: study {uid} keeps a bar field",
+                self.id
+            ));
+        }
+        self.studies[i].inst = self.studies[i].inst.with_inputs(&inputs);
         self.studies[i].generation += 1;
         self.recompute_study(i);
         self.refresh_dependents(uid);
+        self.break_source_cycles();
         {
             let s = &mut self.studies[i];
             // Levels follow the inputs they're made of, unless they've
@@ -1124,7 +1273,9 @@ impl Chart {
     /// indicators' plots `input.source` reads first (data or a feed
     /// changed, without recomputing the whole history).
     pub(crate) fn update_studies(&mut self) {
-        for i in 0..self.studies.len() {
+        // A study that reads another one's plots steps after it, so it sees
+        // this bar's values, not the previous one's.
+        for i in self.study_order() {
             self.update_study(i);
         }
     }
@@ -1681,6 +1832,83 @@ mod tests {
         assert!(c.next_study_job().is_some(), "and the study runs again");
     }
 
+
+    /// Two indicators that read each other can never settle: a link that would
+    /// close the loop goes back to a bar field.
+    #[test]
+    fn input_source_loops_are_broken() {
+        let mut c = chart();
+        c.apply(Event::Bars {
+            chart: 1,
+            bars: bars(30, 0),
+            complete: true,
+        });
+        let a = opentern_pine::compile(
+            "//@version=6\nindicator(\"A\")\ns = input.source(close, \"S\")\nplot(s)",
+            "A.pine",
+            opentern_pine::Env::default(),
+        )
+        .unwrap();
+        let b = opentern_pine::compile(
+            "//@version=6\nindicator(\"B\")\ns = input.source(close, \"S\")\nplot(s)",
+            "B.pine",
+            opentern_pine::Env::default(),
+        )
+        .unwrap();
+        let ua = c.add_instance(
+            Instance::with_factory(a.meta(), &Inputs::default(), a.factory()),
+            StudyLook::defaults(a.meta()),
+            None,
+            true,
+        );
+        let ub = c.add_instance(
+            Instance::with_factory(b.meta(), &Inputs::default(), b.factory()),
+            StudyLook::defaults(b.meta()),
+            None,
+            true,
+        );
+        let mut ia = Inputs::default();
+        ia.set("s", Value::Text(opentern_pine::study_source_key(ub, 0)));
+        c.set_inputs(ua, &ia);
+        assert!(c.reaches(ua, ub), "A reads B");
+        let mut ib = Inputs::default();
+        ib.set("s", Value::Text(opentern_pine::study_source_key(ua, 0)));
+        c.set_inputs(ub, &ib);
+        let ibi = c.studies.iter().position(|s| s.uid == ub).unwrap();
+        assert!(c.study_sources(ibi).is_empty(), "the closing link was reset");
+        assert!(!c.reaches(ub, ua));
+        assert!(c.reaches(ua, ub));
+    }
+
+    /// A study that reads another one steps after it, so it sees this bar.
+    #[test]
+    fn studies_step_in_dependency_order() {
+        let mut c = chart();
+        c.apply(Event::Bars {
+            chart: 1,
+            bars: bars(20, 0),
+            complete: true,
+        });
+        let rsi = by_id("rsi").unwrap();
+        let rsi_uid = c.add_study(rsi, &rsi.default_inputs(), StudyLook::defaults(rsi), None);
+        let script = opentern_pine::compile(
+            "//@version=6\nindicator(\"c\")\ns = input.source(close, \"S\")\nplot(s)",
+            "c.pine",
+            opentern_pine::Env::default(),
+        )
+        .unwrap();
+        let mut inputs = Inputs::default();
+        inputs.set("s", Value::Text(opentern_pine::study_source_key(rsi_uid, 0)));
+        let con_uid = c.add_instance(
+            Instance::with_factory(script.meta(), &inputs, script.factory()),
+            StudyLook::defaults(script.meta()),
+            None,
+            true,
+        );
+        let order = c.study_order();
+        let pos = |u: u64| order.iter().position(|i| c.studies[*i].uid == u).unwrap();
+        assert!(pos(rsi_uid) < pos(con_uid));
+    }
     /// A link by study uid must survive a layout save and load.
     #[test]
     fn a_saved_layout_keeps_study_uids() {

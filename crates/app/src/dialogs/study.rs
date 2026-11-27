@@ -35,7 +35,9 @@ pub(crate) fn source_choices(chart: &crate::chart::Chart, me: u64) -> Vec<(Strin
     chart
         .studies
         .iter()
-        .filter(|s| s.uid != me)
+        // A study that already (directly or through others) reads this one
+        // would close a loop: two indicators waiting for each other never run.
+        .filter(|s| s.uid != me && !chart.reaches(s.uid, me))
         .flat_map(|s| {
             let meta = s.meta();
             meta.plots.iter().enumerate().map(move |(i, p)| {
@@ -434,6 +436,25 @@ mod tests {
             !choices
                 .iter()
                 .any(|(k, _)| k == &opentern_pine::study_source_key(head_uid, 0))
+        );
+        // Head now reads Tail: Tail could not pick Head without closing a
+        // loop, but Head may still pick Tail (its current link).
+        let mut inputs = Inputs::default();
+        inputs.set("s", Value::Text(opentern_pine::study_source_key(tail_uid, 0)));
+        c.set_inputs(head_uid, &inputs);
+        let for_tail = source_choices(&c, tail_uid);
+        assert!(
+            !for_tail
+                .iter()
+                .any(|(k, _)| k == &opentern_pine::study_source_key(head_uid, 0)),
+            "a study that already reads this one is not offered"
+        );
+        let for_head = source_choices(&c, head_uid);
+        assert!(
+            for_head
+                .iter()
+                .any(|(k, _)| k == &opentern_pine::study_source_key(tail_uid, 0)),
+            "the current link is still offered"
         );
     }
 }
