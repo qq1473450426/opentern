@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+### New
+- **Two indicators can link up in Pine.** A script's `input.source` now offers the other indicators' plots on the chart, not just the bar's own fields, the way TradingView's do: put a signal indicator in its own pane, then pick its signal line as the source of the indicator that draws the labels and alerts. Links are saved with the layout and named in the legend.
+- **Chinese in your own scripts shows properly.** The bundled Chinese font now covers GB2312 instead of only the app's own translations, so Chinese in scripts' tooltips, input titles, drawing labels and the editor no longer shows as missing-glyph boxes.
+
+### Fixed
+- **Pine scripts that ask for another timeframe inside a helper function** can no longer take Opentern down. When another helper called that one, the request ran itself until the stack ran out and the app closed. A request now takes the variables it needs from the line that made the call, reading an array with `array.get`, `array.first` or `array.last` no longer counts as changing it, and a request that really does call itself stops with a plain error in the legend instead of an overflow.
+- **A script that asks for another timeframe stops stalling the app once a minute.** A refreshed feed used to replay every script's whole history; now only the bars that changed are stepped, so charts with scripts like these stay smooth.
+- **A feed that changes re-runs only the charts whose scripts read it.** Picking a symbol on one chart (or refreshing one feed) used to replay every chart's indicators on the layout, so the other panes' indicators visibly moved with it. A chart is only re-run when one of its scripts asked for that feed, or already read it.
+- **A script's whole history runs on a worker thread, so the window never waits for it.** Opening a layout, loading more history, changing an input or a feed's first load used to replay each script from the first bar inside the frame; with a script that reads lower timeframes (a 4h chart reading 5m) that is a third of a second per chart, and four charts in one frame froze the window for seconds. Such runs now go to a small pool of worker threads while the chart keeps drawing its last values, and a run whose bars changed meanwhile is dropped and started again. Ticks and new bars stay on the UI thread (they cost about a millisecond), and a chart whose script is still running is stepped by neither.
+- **A layout with several charts opens without freezing the window.** Four charts whose scripts read lower timeframes used to arrive in one frame, each replaying its history there; the window could hang for seconds. Their data now comes in one chart a frame, feed-triggered reruns are collected into one round and run a chart a frame, and a script that was run before its feed had loaded is run again once instead of replaying the whole feed on every tick.
+
 ## 0.3.7 (2026-11-26)
 
 A favorite drawings toolbar, keyboard shortcuts you can change, and drawing tools that stay picked.
