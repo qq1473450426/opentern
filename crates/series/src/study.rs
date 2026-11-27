@@ -716,6 +716,12 @@ impl Instance {
         Instance::make(self.meta, inputs, self.factory.clone(), self.external)
     }
 
+    /// Whether a factory builds this (a script: Pine, Luau, JS): its
+    /// whole-history run is heavy enough to send to a worker thread.
+    pub fn from_factory(&self) -> bool {
+        self.factory.is_some()
+    }
+
     /// See [`Study::levels`].
     pub fn levels(&self) -> Vec<(f64, Option<u32>)> {
         self.committed.levels()
