@@ -166,9 +166,10 @@ Moved out of `CLAUDE.md` (Nov 2026) to keep the briefing short. Keep it current:
   statement that made the call (through `array.get` counting as a write) and the
   request ran itself until the stack overflowed. The top-level statement making the
   call is now the slice position (`Cx::at_flow`: a declaration has no place in the
-  flow, so the call site compiles the function again) and `slice.rs` treats a
-  function's parameters as locals and pure readers (`get`/`first`/`last`) as
-  non-mutating; a `MAX_NEST` guard in `natives/security.rs` turns any request still
+  flow, so the call site compiles the function again); a request compiled late (it needs
+  statements below it) sets `at_flow` again for its own statement in `compile_late()`, so it
+  cannot inherit the last statement's value. `slice.rs` treats a function's parameters as
+  locals and pure readers (`get`/`first`/`last`) as non-mutating; a `MAX_NEST` guard in `natives/security.rs` turns any request still
   calling itself into a plain runtime error. Tests: `hunt::sec_in_a_function_called_by_a_function`,
   `hunt::sec_slicing_ignores_pure_array_reads`.
 - **Indicators reading each other** (27 Nov 2026): `input.source` can also pick another
