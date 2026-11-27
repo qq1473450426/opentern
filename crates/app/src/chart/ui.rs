@@ -128,9 +128,11 @@ fn plot_points<'a>(
             return None;
         }
         let i = src as usize;
-        let v = vals[i];
+        // A script's whole history may be running on a worker: its old
+        // outputs can stop before the newest bars.
+        let v = *vals.get(i)?;
         let col = match raw.and_then(|r| r.get(i)).copied().unwrap_or(0) {
-            0 => Col::Pal(cols[i]),
+            0 => Col::Pal(cols.get(i).copied().unwrap_or(0)),
             c => Col::Raw(c),
         };
         v.is_finite().then_some((j, v, col))
@@ -1082,11 +1084,20 @@ pub fn show(
                     if !look.visible || off != 0 {
                         continue;
                     }
-                    let v = s.inst.out.plots[pi][n - 1];
+                    let Some(v) = s.inst.out.plots.get(pi).and_then(|p| p.get(n - 1)).copied() else {
+                        continue;
+                    };
                     if !v.is_finite() {
                         continue;
                     }
-                    let ci = s.inst.out.colors[pi][n - 1] as usize;
+                    let ci = s
+                        .inst
+                        .out
+                        .colors
+                        .get(pi)
+                        .and_then(|c| c.get(n - 1))
+                        .copied()
+                        .unwrap_or(0) as usize;
                     let col = c32(*look.colors.get(ci).unwrap_or(&look.colors[0])).to_opaque();
                     tags.push((g.y.y(v), fmt(v), col, None));
                 }
@@ -3048,10 +3059,12 @@ fn legend(
                     }
                     let off = s.meta().offset(pi, &s.inst.inputs);
                     let src = i as i64 - off;
-                    let (v, ci) = if src >= 0 && (src as usize) < n {
-                        (s.inst.out.plots[pi][src as usize], s.inst.out.colors[pi][src as usize])
-                    } else {
-                        (f64::NAN, 0)
+                    let (v, ci) = match (
+                        s.inst.out.plots.get(pi).and_then(|p| p.get(src as usize)),
+                        s.inst.out.colors.get(pi).and_then(|c| c.get(src as usize)),
+                    ) {
+                        (Some(&v), Some(&c)) if src >= 0 => (v, c),
+                        _ => (f64::NAN, 0),
                     };
                     let col = c32(*look.colors.get(ci as usize).unwrap_or(&look.colors[0])).to_opaque();
                     let text = if v.is_finite() { fmt(v) } else { "—".into() };

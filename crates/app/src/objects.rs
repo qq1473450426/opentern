@@ -179,7 +179,13 @@ impl App {
                 let off = s.meta().offset(pi, &s.inst.inputs);
                 let src = i as i64 - off;
                 let v = if src >= 0 && (src as usize) < c.bars.len() {
-                    s.inst.out.plots[pi][src as usize]
+                    s.inst
+                        .out
+                        .plots
+                        .get(pi)
+                        .and_then(|p| p.get(src as usize))
+                        .copied()
+                        .unwrap_or(f64::NAN)
                 } else {
                     f64::NAN
                 };
