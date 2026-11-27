@@ -156,6 +156,12 @@ pub struct StudyView {
     pub look: StudyLook,
     pub visible: bool,
     pub pane: u64,
+    /// Bumped when the study must run again (bars, inputs, a source).
+    pub(crate) generation: u64,
+    /// Waiting for a worker to run its whole history.
+    pub(crate) stale: bool,
+    /// The generation a worker is running (one run at a time).
+    pub(crate) job: Option<u64>,
 }
 
 impl StudyView {
@@ -265,6 +271,10 @@ pub struct Chart {
     /// Other indicators' plots for `input.source`, filled before a study
     /// that reads one runs (the same map the study's `Env` holds).
     pub sources: Sources,
+    /// Run script studies' whole histories on worker threads instead of in
+    /// the frame. The app turns this on; tests (headless) run them inline so
+    /// they can check the outputs right after a call.
+    pub(crate) async_studies: bool,
     /// The symbol's timezone (sessions) and the display timezone.
     pub sym_tz: TimeZone,
     pub tz: TimeZone,
@@ -430,6 +440,7 @@ impl Chart {
             pending_scripts: Vec::new(),
             study_errors: Default::default(),
             sources: Sources::default(),
+            async_studies: false,
         };
         c.apply_timezone();
         c
@@ -724,6 +735,9 @@ impl Chart {
             look: look.fitted(meta),
             visible: true,
             pane,
+            generation: 0,
+            stale: false,
+            job: None,
         });
         self.recompute_study(self.studies.len() - 1);
         self.refresh_dependents(uid);
@@ -766,6 +780,9 @@ impl Chart {
             inst,
             visible,
             pane,
+            generation: 0,
+            stale: false,
+            job: None,
         });
         self.recompute_study(self.studies.len() - 1);
         self.refresh_dependents(uid);
@@ -782,6 +799,7 @@ impl Chart {
         let s = &mut self.studies[i];
         s.look = s.look.fitted(inst.meta);
         s.inst = inst;
+        self.studies[i].generation += 1;
         self.recompute_study(i);
         self.refresh_dependents(uid);
     }
@@ -910,16 +928,123 @@ impl Chart {
     }
 
     fn update_study(&mut self, i: usize) {
+        // A worker is running it over the bars: stepping the old instance
+        // would only mix old and new history.
+        if self.studies[i].stale || self.studies[i].job.is_some() {
+            return;
+        }
         self.publish_sources(i);
         let (bars, sess, tf) = (&self.bars, &self.sessions, self.tf);
         self.studies[i].inst.update(bars, sess, tf);
     }
 
+    /// Hands a study's whole-history run to a worker when it's a script and
+    /// the app asked for that. True when the caller must not compute it here.
+    fn defer_study(&mut self, i: usize) -> bool {
+        self.studies[i].job = None;
+        if !self.async_studies || !self.studies[i].inst.from_factory() {
+            self.studies[i].stale = false;
+            return false;
+        }
+        self.studies[i].generation += 1;
+        self.studies[i].stale = true;
+        true
+    }
 
     fn recompute_study(&mut self, i: usize) {
+        if self.defer_study(i) {
+            return;
+        }
         self.publish_sources(i);
         let (bars, sess, tf) = (&self.bars, &self.sessions, self.tf);
         self.studies[i].inst.recompute(bars, sess, tf);
+    }
+
+    /// The next study to send to a worker: one that's waiting, and whose
+    /// sources (`input.source`) have already run.
+    pub(crate) fn next_study_job(&mut self) -> Option<crate::study_jobs::Job> {
+        if !self.async_studies || self.bars.is_empty() {
+            return None;
+        }
+        for i in 0..self.studies.len() {
+            if !self.studies[i].stale || self.studies[i].job.is_some() || self.stale_source(i) {
+                continue;
+            }
+            let Some(factory) = self.studies[i].inst.factory() else {
+                // Not a script after all: run it here rather than leave it
+                // waiting (a built-in whose factory was dropped).
+                self.studies[i].stale = false;
+                self.recompute_study(i);
+                continue;
+            };
+            self.publish_sources(i);
+            let s = &mut self.studies[i];
+            let generation = s.generation;
+            s.job = Some(generation);
+            return Some(crate::study_jobs::Job {
+                chart: self.id,
+                uid: s.uid,
+                generation,
+                meta: s.meta(),
+                inputs: s.inst.inputs.clone(),
+                factory,
+                bars: self.bars.clone(),
+                sessions: self.sessions.clone(),
+                tf: self.tf,
+            });
+        }
+        None
+    }
+
+    /// Whether a study this one reads is still running.
+    fn stale_source(&self, i: usize) -> bool {
+        self.study_sources(i).iter().any(|key| {
+            parse_study_source(key).is_some_and(|(uid, _)| {
+                self.studies
+                    .iter()
+                    .any(|s| s.uid == uid && (s.stale || s.job.is_some()))
+            })
+        })
+    }
+
+    /// Puts a worker's finished run in place. False when it's for an older
+    /// generation (new bars arrived meanwhile) or the study is gone.
+    pub(crate) fn install_study_job(&mut self, done: crate::study_jobs::Done) -> bool {
+        let Some(i) = self.studies.iter().position(|s| s.uid == done.uid) else {
+            return false;
+        };
+        if self.studies[i].job != Some(done.generation) {
+            return false;
+        }
+        // The job is no longer in flight; a newer generation (new bars, new
+        // inputs) makes its result useless, and the study waits for another.
+        self.studies[i].job = None;
+        if self.studies[i].generation != done.generation {
+            self.studies[i].stale = true;
+            return false;
+        }
+        self.studies[i].stale = false;
+        let Some(inst) = done.inst else {
+            // The script panicked on the worker (logged there): keep what it
+            // last drew instead of running it again in a loop.
+            return false;
+        };
+        self.studies[i].inst = inst;
+        self.publish_sources(i);
+        self.refresh_dependents(done.uid);
+        self.data_version += 1;
+        self.touch();
+        true
+    }
+
+    /// New bars for the whole chart: every study runs again from the first
+    /// bar (scripts on a worker).
+    fn studies_changed(&mut self) {
+        for s in &mut self.studies {
+            s.generation += 1;
+            s.job = None;
+            s.stale = self.async_studies && s.inst.from_factory();
+        }
     }
 
     /// New inputs for a study: it recomputes from the first bar.
@@ -931,6 +1056,7 @@ impl Chart {
         // that come from a Python process).
         let was = self.studies[i].inst.levels();
         self.studies[i].inst = self.studies[i].inst.with_inputs(inputs);
+        self.studies[i].generation += 1;
         self.recompute_study(i);
         self.refresh_dependents(uid);
         {
@@ -1122,6 +1248,7 @@ impl Chart {
         self.complete = complete;
         self.asked_more = false;
         self.sessions = sessions(&self.bars, self.tf, &self.sym_tz);
+        self.studies_changed();
         self.recompute_all();
         if was_empty || following {
             self.view.right = self.last_index() + RIGHT_MARGIN;
@@ -1210,6 +1337,7 @@ impl Chart {
         let following = self.following();
         self.bars = self.display();
         self.sessions = sessions(&self.bars, self.tf, &self.sym_tz);
+        self.studies_changed();
         self.recompute_all();
         self.data_version += 1;
         if following {
@@ -1442,6 +1570,72 @@ mod tests {
         let published = c.sources.read().unwrap();
         let series = published.get(&opentern_pine::study_source_key(src_uid, 0)).unwrap();
         assert_eq!(series.len(), b.len());
+    }
+
+    /// A script's whole-history run goes to a worker: the chart keeps its old
+    /// outputs until the run lands, a run for older bars is dropped, and the
+    /// same study runs only once at a time.
+    #[test]
+    fn a_script_runs_on_a_worker_and_lands_while_still_current() {
+        let mut c = chart();
+        c.async_studies = true;
+        let b = bars(60, 0);
+        c.apply(Event::Bars {
+            chart: 1,
+            bars: b.clone(),
+            complete: true,
+        });
+        let script = opentern_pine::compile(
+            "//@version=6\nindicator(\"w\")\nplot(close * 2, \"x2\")",
+            "w.pine",
+            opentern_pine::Env::default(),
+        )
+        .unwrap();
+        let uid = c.add_instance(
+            Instance::with_factory(script.meta(), &Inputs::default(), script.factory()),
+            StudyLook::defaults(script.meta()),
+            None,
+            true,
+        );
+        let i = c.studies.iter().position(|s| s.uid == uid).unwrap();
+        assert!(c.studies[i].stale, "a script waits for a worker");
+        let job = c.next_study_job().expect("a job for the script");
+        assert_eq!((job.chart, job.uid), (c.id, uid));
+        assert!(c.next_study_job().is_none(), "one run at a time");
+        let done = crate::study_jobs::Done {
+            chart: job.chart,
+            uid: job.uid,
+            generation: job.generation,
+            inst: crate::study_jobs::run(&job),
+        };
+        assert!(c.install_study_job(done), "the run lands");
+        assert!(!c.studies[i].stale);
+        let out = &c.studies[i].inst.out.plots[0];
+        assert_eq!(out.len(), c.bars.len());
+        assert!((out[10] - b[10].close * 2.0).abs() < 1e-9);
+
+        // New bars while a run is in flight: its result is dropped and the
+        // study waits for a run over the bars as they are now.
+        c.apply(Event::Bars {
+            chart: 1,
+            bars: bars(61, 0),
+            complete: true,
+        });
+        let job = c.next_study_job().expect("a run over the new bars");
+        let done = crate::study_jobs::Done {
+            chart: job.chart,
+            uid: job.uid,
+            generation: job.generation,
+            inst: crate::study_jobs::run(&job),
+        };
+        c.apply(Event::Bars {
+            chart: 1,
+            bars: bars(62, 0),
+            complete: true,
+        });
+        assert!(!c.install_study_job(done), "an older run's result is dropped");
+        assert!(c.studies[i].stale);
+        assert!(c.next_study_job().is_some(), "and the study runs again");
     }
 
     #[test]
