@@ -4,11 +4,15 @@ Japanese and Chinese: crates/app/assets/fonts/i18n/.
 
 The interface fonts are Latin only and many computers have no Chinese or
 Japanese font, so each script gets a subset of an open font (Inter, Noto
-Sans; SIL Open Font License) with what the catalogs use. Re-run after the
-catalogs change (a test says when a character is missing):
+Sans; SIL Open Font License) with what the catalogs use. The Chinese font
+also carries all of GB2312, the hanzi and symbols a Chinese keyboard
+writes, so Chinese in the user's own Pine scripts and names renders too,
+not only the translated interface. Re-run after the catalogs change (a
+test says when a character is missing):
 
     pip install fonttools
-    python3 scripts/i18n-fonts.py
+    python3 scripts/i18n-fonts.py             # every script
+    python3 scripts/i18n-fonts.py chinese     # only the named ones
 """
 
 import pathlib
@@ -33,6 +37,9 @@ SOURCES = {
 }
 # Language names in the picker, whatever the language.
 NAMES = "日本語简体中文"
+# GB2312 has ▲, △ and ▽ but not ▼; scripts label with both ("▼ Sell"),
+# and Noto Sans SC draws it, so carry it too.
+EXTRA = "▼"
 KANA = "".join(map(chr, [*range(0x3000, 0x3040), *range(0x3041, 0x30FF), *range(0xFF01, 0xFF5F)]))
 
 
@@ -41,18 +48,43 @@ def used(code):
     return {c for s in re.findall(r'^(?:msgstr )?"(.*)"$', text, re.M) for c in s if ord(c) > 0x24F}
 
 
+def gb2312():
+    """Every character GB2312 encodes: 6763 hanzi plus the symbol rows.
+
+    The interface catalogs only use a few hundred of them, but user scripts
+    and names are Chinese too and are drawn with the same font.
+    """
+    chars = set()
+    for hi in range(0xA1, 0xF8):
+        for lo in range(0xA1, 0xFF):
+            try:
+                chars.add(bytes((hi, lo)).decode("gb2312"))
+            except UnicodeDecodeError:
+                pass
+    return chars
+
+
 def chars(name):
     if name == "cyrillic":
         return set(map(chr, range(0x400, 0x460))) | set("№")
     if name == "devanagari":
         return set(map(chr, range(0x900, 0x980))) | set("‌‍₹")
-    return (used("ja") if name == "japanese" else used("zh-Hans")) | set(NAMES) | set(KANA)
+    if name == "chinese":
+        return used("zh-Hans") | gb2312() | set(EXTRA) | set(NAMES) | set(KANA)
+    return used("ja") | set(NAMES) | set(KANA)
 
 
 def main():
-    cache = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else pathlib.Path(tempfile.mkdtemp())
+    names = list(dict.fromkeys(sys.argv[1:])) or list(SOURCES)
+    unknown = [n for n in names if n not in SOURCES]
+    if unknown:
+        sys.exit(f"unknown script {', '.join(unknown)}; pick from {', '.join(SOURCES)}")
+    # The 17 MB sources are downloaded once and kept, so a re-run is quick.
+    cache = pathlib.Path(tempfile.gettempdir()) / "opentern-i18n-fonts"
+    cache.mkdir(parents=True, exist_ok=True)
     OUT.mkdir(parents=True, exist_ok=True)
-    for name, (url, family) in SOURCES.items():
+    for name in names:
+        url, family = SOURCES[name]
         src = cache / f"{name}.ttf"
         if not src.exists():
             urllib.request.urlretrieve(BASE + url, src)
