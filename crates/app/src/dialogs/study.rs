@@ -11,6 +11,7 @@ use crate::i18n::{nt, of_study, tr, trf};
 use crate::icons::ph;
 use crate::theme::Theme;
 use egui::{Align, Layout, Ui};
+use opentern_pine::study_source_key;
 use opentern_series::study::{InputKind, Inputs, LineStyle, PlotStyle, Source, Value};
 
 #[derive(Clone, Copy, PartialEq)]
@@ -26,6 +27,25 @@ pub struct StudySettings {
     orig: (Inputs, StudyLook),
     inputs: Inputs,
     look: StudyLook,
+}
+
+/// The other studies' plots an `input.source` can pick: their key (see
+/// `opentern_pine::study_source_key`) and how to name them.
+pub(crate) fn source_choices(chart: &crate::chart::Chart, me: u64) -> Vec<(String, String)> {
+    chart
+        .studies
+        .iter()
+        .filter(|s| s.uid != me)
+        .flat_map(|s| {
+            let meta = s.meta();
+            meta.plots.iter().enumerate().map(move |(i, p)| {
+                (
+                    study_source_key(s.uid, i),
+                    format!("{} - {}", meta.short, of_study(meta, p.title)),
+                )
+            })
+        })
+        .collect()
 }
 
 pub fn line_style_name(s: LineStyle) -> &'static str {
@@ -63,6 +83,9 @@ impl StudySettings {
         let Some(meta) = app.chart.studies.iter().find(|s| s.uid == self.uid).map(|s| s.meta()) else {
             return Done::Close;
         };
+        // The other indicators on the chart: input.source can pick one of
+        // their plots, as on TradingView (how two scripts link signals).
+        let others = source_choices(&app.chart, self.uid);
         let mut done = Done::Keep;
         let mut inputs_changed = false;
         let mut look_changed = false;
@@ -81,7 +104,7 @@ impl StudySettings {
             egui::ScrollArea::vertical().max_height(420.0).show(ui, |ui| {
                 ui.set_width(480.0 - 12.0);
                 match self.tab {
-                    Tab::Inputs => inputs_changed = self.inputs_tab(ui, t, meta),
+                    Tab::Inputs => inputs_changed = self.inputs_tab(ui, t, meta, &others),
                     Tab::Style => look_changed = self.style_tab(ui, t, meta),
                     Tab::Visibility => {
                         section(ui, t, tr("Show on intervals"));
@@ -172,7 +195,13 @@ impl StudySettings {
         done
     }
 
-    fn inputs_tab(&mut self, ui: &mut Ui, t: &Theme, meta: &opentern_series::Meta) -> bool {
+    fn inputs_tab(
+        &mut self,
+        ui: &mut Ui,
+        t: &Theme,
+        meta: &opentern_series::Meta,
+        others: &[(String, String)],
+    ) -> bool {
         let mut changed = false;
         let mut group: Option<&str> = None;
         for spec in &meta.inputs {
@@ -201,10 +230,17 @@ impl StudySettings {
                     changed |= crate::widgets::checkbox(ui, v, "").changed();
                 }
                 (InputKind::Source, Value::Text(v)) => {
-                    crate::widgets::combo(spec.id).selected_text(tr(v)).show_ui(ui, |ui| {
+                    let shown = others
+                        .iter()
+                        .find(|(key, _)| key == v)
+                        .map_or_else(|| tr(v).to_string(), |(_, label)| label.clone());
+                    crate::widgets::combo(spec.id).selected_text(shown).show_ui(ui, |ui| {
                         for s in Source::ALL {
                             changed |=
                                 crate::widgets::option_value(ui, v, s.name().to_string(), tr(s.name())).changed();
+                        }
+                        for (key, label) in others {
+                            changed |= crate::widgets::option_value(ui, v, key.clone(), label.clone()).changed();
                         }
                     });
                 }
@@ -331,5 +367,73 @@ impl StudySettings {
                 });
         });
         changed
+    }
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use opentern_core::{Bar, Timeframe};
+    use opentern_data::{Event, Status};
+    use opentern_pine::Env;
+    use opentern_series::study::{Inputs, Instance};
+
+    fn chart() -> crate::chart::Chart {
+        let sym = opentern_core::starter_watchlist().remove(0);
+        let mut c = crate::chart::Chart::new(1, sym, Timeframe::parse("1h").unwrap());
+        let bars: Vec<Bar> = (0..30)
+            .map(|i| Bar {
+                time: i as i64 * 3_600_000,
+                open: 100.0,
+                high: 101.0,
+                low: 99.0,
+                close: 100.0 + i as f64,
+                volume: 1.0,
+            })
+            .collect();
+        c.apply(Event::Bars {
+            chart: 1,
+            bars,
+            complete: true,
+        });
+        c.apply(Event::Status {
+            chart: 1,
+            status: Status::Live,
+        });
+        c
+    }
+
+    fn pine(script: &str) -> opentern_pine::Script {
+        opentern_pine::compile(script, "t.pine", Env::default()).unwrap()
+    }
+
+    #[test]
+    fn source_choices_list_the_other_indicators_plots() {
+        let mut c = chart();
+        let tail =
+            pine("//@version=6\nindicator(\"Tail\")\nplot(close, \"CloseLine\")\nplot(close * 2, \"DoubleLine\")");
+        let tail_uid = c.add_instance(
+            Instance::with_factory(tail.meta(), &Inputs::default(), tail.factory()),
+            crate::chart::StudyLook::defaults(tail.meta()),
+            None,
+            true,
+        );
+        let head = pine("//@version=6\nindicator(\"Head\")\ns = input.source(close, \"S\")\nplot(s)");
+        let head_uid = c.add_instance(
+            Instance::with_factory(head.meta(), &Inputs::default(), head.factory()),
+            crate::chart::StudyLook::defaults(head.meta()),
+            None,
+            true,
+        );
+        let choices = source_choices(&c, head_uid);
+        assert!(
+            choices
+                .iter()
+                .any(|(k, l)| k == &opentern_pine::study_source_key(tail_uid, 1) && l == "Tail - DoubleLine")
+        );
+        assert!(
+            !choices
+                .iter()
+                .any(|(k, _)| k == &opentern_pine::study_source_key(head_uid, 0))
+        );
     }
 }
