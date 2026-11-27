@@ -346,6 +346,11 @@ pub struct SavedStudy {
     #[serde(default = "yes")]
     pub visible: bool,
     pub pane: u64,
+    /// The study's id on the chart. Saved so `input.source` can go on
+    /// naming another indicator's plot after a restart; 0 in layouts from
+    /// before this field (a fresh id is picked).
+    #[serde(default)]
+    pub uid: u64,
 }
 
 fn yes() -> bool {
@@ -654,6 +659,7 @@ impl Chart {
                 look: s.look.clone(),
                 visible: s.visible,
                 pane: s.pane,
+                uid: s.uid,
             })
             .collect()
     }
@@ -833,6 +839,7 @@ impl Chart {
         };
         self.next_uid = self.next_uid.max(s.pane + 1);
         let uid = self.add_study(meta, &s.inputs, s.look.clone(), pane);
+        let uid = self.claim_uid(uid, s.uid);
         if let Some(v) = self.studies.iter_mut().find(|v| v.uid == uid) {
             v.visible = s.visible;
         }
@@ -876,6 +883,26 @@ impl Chart {
 
     pub fn study_mut(&mut self, uid: u64) -> Option<&mut StudyView> {
         self.studies.iter_mut().find(|s| s.uid == uid)
+    }
+
+    /// The uid a saved study keeps when it doesn't clash with one already
+    /// on the chart: `input.source` keys name studies by uid, so they must
+    /// survive a restart.
+    pub(crate) fn claim_uid(&mut self, fresh: u64, want: u64) -> u64 {
+        if want == 0 || want == fresh || self.uid_used(want) {
+            return fresh;
+        }
+        if let Some(s) = self.studies.iter_mut().find(|s| s.uid == fresh) {
+            s.uid = want;
+        }
+        self.next_uid = self.next_uid.max(want + 1);
+        want
+    }
+
+    fn uid_used(&self, uid: u64) -> bool {
+        self.studies.iter().any(|s| s.uid == uid)
+            || self.panes.iter().any(|p| p.id == uid)
+            || self.compares.iter().any(|c| c.pane == uid)
     }
 
     /// The `input.source` values a study reads from other indicators.
@@ -1636,6 +1663,21 @@ mod tests {
         assert!(!c.install_study_job(done), "an older run's result is dropped");
         assert!(c.studies[i].stale);
         assert!(c.next_study_job().is_some(), "and the study runs again");
+    }
+
+    /// A link by study uid must survive a layout save and load.
+    #[test]
+    fn a_saved_layout_keeps_study_uids() {
+        let mut c = chart();
+        c.apply(Event::Bars {
+            chart: 1,
+            bars: bars(10, 0),
+            complete: true,
+        });
+        let meta = by_id("rsi").unwrap();
+        let uid = c.add_study(meta, &meta.default_inputs(), StudyLook::defaults(meta), None);
+        let back = Chart::from_state(1, c.state());
+        assert!(back.studies.iter().any(|s| s.uid == uid), "uids are saved");
     }
 
     #[test]

@@ -303,7 +303,9 @@ impl App {
                         Some(r) => (r.look.clone(), Some(r.pane), r.visible),
                         None => (StudyLook::defaults(meta), None, true),
                     };
-                    self.scripts[i].uid = Some(self.chart.add_instance(inst, look, pane, visible));
+                    let fresh = self.chart.add_instance(inst, look, pane, visible);
+                    let want = restore.as_ref().map_or(0, |r| r.uid);
+                    self.scripts[i].uid = Some(self.chart.claim_uid(fresh, want));
                 }
             }
             None => {
@@ -311,7 +313,11 @@ impl App {
                     Some(r) => (r.look.clone(), Some(r.pane), r.visible),
                     None => (StudyLook::defaults(meta), None, true),
                 };
-                run.uid = Some(self.chart.add_instance(inst, look, pane, visible));
+                let fresh = self.chart.add_instance(inst, look, pane, visible);
+                // A script's study keeps the id it had in the saved layout,
+                // so input.source links to it survive a restart.
+                let want = restore.as_ref().map_or(0, |r| r.uid);
+                run.uid = Some(self.chart.claim_uid(fresh, want));
             }
         }
         self.after_pine_run(i);
@@ -345,7 +351,9 @@ impl App {
             None => (None, true),
         };
         let inst = Instance::external(meta, &Default::default());
-        let uid = self.chart.add_instance(inst, StudyLook::defaults(meta), pane, visible);
+        let fresh = self.chart.add_instance(inst, StudyLook::defaults(meta), pane, visible);
+        let want = run.restore.as_ref().map_or(0, |r| r.uid);
+        let uid = self.chart.claim_uid(fresh, want);
         self.scripts[i].uid = Some(uid);
     }
 

@@ -530,7 +530,9 @@ impl App {
                                     } else {
                                         self.chart.remove_study(uid);
                                         let look = StudyLook::defaults(m);
-                                        self.scripts[i].uid = Some(self.chart.add_instance(inst, look, None, true));
+                                        let fresh = self.chart.add_instance(inst, look, None, true);
+                                        let want = restore.as_ref().map_or(0, |r| r.uid);
+                                        self.scripts[i].uid = Some(self.chart.claim_uid(fresh, want));
                                     }
                                 }
                                 None => {
@@ -538,7 +540,9 @@ impl App {
                                         Some(r) => (r.look.clone(), Some(r.pane), r.visible),
                                         None => (StudyLook::defaults(m), None, true),
                                     };
-                                    run.uid = Some(self.chart.add_instance(inst, look, pane, visible));
+                                    let fresh = self.chart.add_instance(inst, look, pane, visible);
+                                    let want = restore.as_ref().map_or(0, |r| r.uid);
+                                    run.uid = Some(self.chart.claim_uid(fresh, want));
                                 }
                             }
                         }
