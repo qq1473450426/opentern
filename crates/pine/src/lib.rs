@@ -79,11 +79,33 @@ pub struct Env {
     /// Bars of other symbols and timeframes for `request.security`, filled
     /// by the app on demand (see [`PineStudy::wanted`]).
     pub feeds: Feeds,
+    /// Other indicators' plots on this chart, for `input.source` picking
+    /// one; filled by the app before a study runs.
+    pub sources: Sources,
 }
 
 /// Other series by [`feed_key`]: shared between the app (which fills it)
 /// and every script compiled with it.
 pub type Feeds = Arc<std::sync::RwLock<std::collections::HashMap<String, Arc<Vec<opentern_core::Bar>>>>>;
+
+/// Other indicators' plots on the chart, by [`study_source_key`], for
+/// `input.source` choosing another indicator's plot (as on TradingView).
+/// One entry per bar of the chart the script runs on, na where the source
+/// had nothing. Shared between the app (which fills it) and the scripts
+/// compiled with that chart.
+pub type Sources = Arc<std::sync::RwLock<std::collections::HashMap<String, Arc<Vec<f64>>>>>;
+
+/// The key of another indicator's plot: its study uid and plot index.
+pub fn study_source_key(uid: u64, plot: usize) -> String {
+    format!("study:{uid}:{plot}")
+}
+
+/// The study uid and plot index in a [`study_source_key`].
+pub fn parse_study_source(text: &str) -> Option<(u64, usize)> {
+    let rest = text.strip_prefix("study:")?;
+    let (uid, plot) = rest.split_once(':')?;
+    Some((uid.parse().ok()?, plot.parse().ok()?))
+}
 
 /// The key of a feed: the symbol as the script wrote it, and the timeframe.
 pub fn feed_key(symbol: &str, tf: opentern_core::Timeframe) -> String {
@@ -107,6 +129,7 @@ impl Default for Env {
             timezone: "UTC".into(),
             libraries: Vec::new(),
             feeds: Feeds::default(),
+            sources: Sources::default(),
         }
     }
 }
