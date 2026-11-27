@@ -126,6 +126,9 @@ pub struct App {
     pub multi: crate::multi::Multi,
     pub(crate) drawings_saved: u64,
     last_style_edit: Option<(u64, Instant)>,
+    /// Worker threads that run script studies' whole histories, so no frame
+    /// ever replays a script.
+    pub(crate) jobs: crate::study_jobs::Jobs,
     pub(crate) search_seq: u64,
     /// Symbols picked in symbol search, newest first (read when the
     /// dialog first needs them; settings key `recent_symbols`).
@@ -280,6 +283,10 @@ impl App {
             multi: Default::default(),
             drawings_saved: 0,
             last_style_edit: None,
+            jobs: crate::study_jobs::Jobs::new({
+                let wake = ctx.clone();
+                std::sync::Arc::new(move || wake.request_repaint())
+            }),
             search_seq: 0,
             recents: None,
             last_save: Instant::now(),
@@ -330,7 +337,20 @@ impl App {
                 app.theme = crate::theme::ThemeState::new(ctx, name);
             }
         }
+        app.tune_async_studies();
         app
+    }
+
+    /// Script studies run their whole history on worker threads, except in
+    /// headless runs (tests and drills), where they stay inline so the
+    /// output can be read right after a call.
+    pub(crate) fn tune_async_studies(&mut self) {
+        // Screenshot runs want the finished picture, so they stay inline too.
+        let on = !headless() && std::env::var_os("OPENTERN_STILL").is_none();
+        self.chart.async_studies = on;
+        for s in self.slots.iter_mut().flatten() {
+            s.chart.async_studies = on;
+        }
     }
 
     /// For screenshots: `OPENTERN_STILL=indicators|symbol|chart-settings|
@@ -1500,12 +1520,15 @@ impl App {
         }
         self.updater.launch_check(&ctx, self.store.settings().check_updates);
         self.poll_data();
+        // Finished script runs from the workers, before this frame's scripts.
+        self.poll_study_jobs();
         self.poll_scripts();
         self.python_notice();
         self.refresh_strategies();
         self.poll_paper();
         self.poll_funding();
         self.poll_other_charts();
+        self.submit_study_jobs();
         self.poll_screener();
         // An index whose weights are being built again (after an edit or
         // an upgrade) fetches its members' data even with its tab shut, so
@@ -1542,6 +1565,47 @@ impl App {
         self.autosave(false);
         self.save_drawings(false);
         self.onboarding_overlay(&ctx);
+    }
+
+    /// Puts finished whole-history runs (from the study workers) in place.
+    fn poll_study_jobs(&mut self) {
+        let done = self.jobs.poll();
+        let mut changed = false;
+        for d in done {
+            if d.chart == self.chart.id {
+                changed |= self.chart.install_study_job(d);
+            } else if let Some(s) = self.slots.iter_mut().flatten().find(|s| s.chart.id == d.chart) {
+                changed |= s.chart.install_study_job(d);
+            }
+        }
+        if changed {
+            self.egui_ctx.request_repaint();
+        }
+    }
+
+    /// Starts whole-history runs for script studies that are waiting, the
+    /// active chart's first, as far as the workers have room.
+    fn submit_study_jobs(&mut self) {
+        while self.jobs.spare() > 0 {
+            let mut job = self.chart.next_study_job();
+            if job.is_none() {
+                for s in self.slots.iter_mut().flatten() {
+                    job = s.chart.next_study_job();
+                    if job.is_some() {
+                        break;
+                    }
+                }
+            }
+            match job {
+                Some(j) => self.jobs.submit(j),
+                None => break,
+            }
+        }
+        // A run in flight may finish before the next natural frame.
+        if self.jobs.busy() {
+            self.egui_ctx
+                .request_repaint_after(std::time::Duration::from_millis(30));
+        }
     }
 
     /// Scripts, strategy marks, paper lines and drawing saves for the charts

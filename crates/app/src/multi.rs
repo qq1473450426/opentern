@@ -327,6 +327,7 @@ impl App {
             a.reload_drawings();
             a.open_chart_data();
         });
+        self.tune_async_studies();
         self.multi.changed += 1;
     }
 
@@ -362,6 +363,7 @@ impl App {
         }
         self.multi.grid = g;
         self.multi.last_view = None;
+        self.tune_async_studies();
         self.multi.changed += 1;
     }
 
