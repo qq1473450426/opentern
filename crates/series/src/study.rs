@@ -403,7 +403,9 @@ impl Inputs {
                 (InputKind::Float { min, max, .. }, Value::Float(x)) => Some(Value::Float(x.clamp(*min, *max))),
                 (InputKind::Float { min, max, .. }, Value::Int(x)) => Some(Value::Float((*x as f64).clamp(*min, *max))),
                 (InputKind::Bool, Value::Bool(_)) => Some(v.clone()),
-                (InputKind::Source, Value::Text(s)) if Source::ALL.iter().any(|x| x.name() == s) => Some(v.clone()),
+                // A bar field, or another indicator's plot (a key the app
+                // resolves; an unknown one reads na).
+                (InputKind::Source, Value::Text(s)) if !s.is_empty() => Some(v.clone()),
                 (InputKind::Choice(opts), Value::Text(s)) if opts.contains(&s.as_str()) => Some(v.clone()),
                 (InputKind::Text, Value::Text(_)) => Some(v.clone()),
                 (InputKind::Color, Value::Text(t)) if t.starts_with('#') => Some(v.clone()),
@@ -416,19 +418,26 @@ impl Inputs {
         out
     }
 
-    /// The input values in the legend: "RSI 14 close".
-    pub fn summary(&self, meta: &Meta) -> String {
+    /// The input values in the legend: "RSI 14 close". `show` turns a value
+    /// into how it should read when it isn't plain ("another indicator's
+    /// plot" keys, which the app resolves to the study and plot names).
+    pub fn summary_with(&self, meta: &Meta, show: impl Fn(&str, &str) -> Option<String>) -> String {
         meta.inputs
             .iter()
             .filter(|i| !matches!(i.kind, InputKind::Color))
             .filter_map(|i| match self.values.get(i.id)? {
                 Value::Int(v) => Some(v.to_string()),
                 Value::Float(v) => Some(trim_float(*v)),
-                Value::Text(s) => Some(s.clone()),
+                Value::Text(s) => Some(show(i.id, s).unwrap_or_else(|| s.clone())),
                 Value::Bool(_) => None,
             })
             .collect::<Vec<_>>()
             .join(" ")
+    }
+
+    /// The input values in the legend: "RSI 14 close".
+    pub fn summary(&self, meta: &Meta) -> String {
+        self.summary_with(meta, |_, _| None)
     }
 }
 
