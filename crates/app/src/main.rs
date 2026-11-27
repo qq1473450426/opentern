@@ -58,6 +58,7 @@ mod side;
 mod snapshot;
 mod sources;
 mod strategy;
+mod study_jobs;
 mod theme;
 mod timezones;
 mod transfer;
