@@ -298,6 +298,10 @@ pub struct Chart {
     /// the frame. The app turns this on; tests (headless) run them inline so
     /// they can check the outputs right after a call.
     pub(crate) async_studies: bool,
+    /// How many times a source plot was copied into the shared map (tests use
+    /// it to check that a frame publishes each plot once, not once per reader).
+    #[cfg(test)]
+    pub(crate) publish_calls: std::sync::atomic::AtomicU32,
     /// The symbol's timezone (sessions) and the display timezone.
     pub sym_tz: TimeZone,
     pub tz: TimeZone,
@@ -469,6 +473,8 @@ impl Chart {
             study_errors: Default::default(),
             sources: Sources::default(),
             async_studies: false,
+            #[cfg(test)]
+            publish_calls: std::sync::atomic::AtomicU32::new(0),
         };
         c.apply_timezone();
         c
@@ -1086,18 +1092,39 @@ impl Chart {
     /// Fills `sources` with the plots a study is about to read.
     fn publish_sources(&self, i: usize) {
         for key in self.study_sources(i) {
-            let (uid, plot) = parse_study_source(&key).unwrap_or((0, 0));
-            let vals = self
-                .studies
-                .iter()
-                .find(|s| s.uid == uid)
-                .and_then(|s| s.inst.out.plots.get(plot))
-                .cloned()
-                .unwrap_or_default();
-            self.sources
-                .write()
-                .unwrap_or_else(|e| e.into_inner())
-                .insert(key, std::sync::Arc::new(vals));
+            self.publish_source_key(&key);
+        }
+    }
+
+    /// Copies one source plot into the shared map. The copy is what a worker
+    /// can safely read: the producer's output keeps changing in place on the
+    /// UI thread, so it cannot be shared as it stands. Readers of the same key
+    /// in one frame reuse the Arc (see update_studies).
+    fn publish_source_key(&self, key: &str) {
+        let (uid, plot) = parse_study_source(key).unwrap_or((0, 0));
+        let vals = self
+            .studies
+            .iter()
+            .find(|s| s.uid == uid)
+            .and_then(|s| s.inst.out.plots.get(plot))
+            .cloned()
+            .unwrap_or_default();
+        self.sources
+            .write()
+            .unwrap_or_else(|e| e.into_inner())
+            .insert(key.to_string(), std::sync::Arc::new(vals));
+        #[cfg(test)]
+        self.publish_calls.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    }
+
+    /// Publishes the sources of study `i`, skipping keys already published in
+    /// this frame (`done`). The value is the source's current output, so a
+    /// consumer ordered after its source sees this bar's value.
+    fn publish_sources_once(&self, i: usize, done: &mut std::collections::HashSet<String>) {
+        for key in self.study_sources(i) {
+            if done.insert(key.clone()) {
+                self.publish_source_key(&key);
+            }
         }
     }
 
@@ -1122,7 +1149,7 @@ impl Chart {
         if self.studies[i].stale || self.studies[i].job.is_some() || self.studies[i].failed {
             return;
         }
-        self.publish_sources(i);
+        // Sources are published by update_studies, once per plot and frame.
         let (bars, sess, tf) = (&self.bars, &self.sessions, self.tf);
         self.studies[i].inst.update(bars, sess, tf);
         // A request met feed bars it never saw the start of (the run was made
@@ -1323,14 +1350,19 @@ impl Chart {
     /// changed, without recomputing the whole history).
     pub(crate) fn update_studies(&mut self) {
         // A study that reads another one's plots steps after it, so it sees
-        // this bar's values, not the previous one's.
+        // this bar's values, not the previous one's. Each source plot is
+        // copied into the shared map once per frame however many studies read
+        // it: the data is shared through the map's Arc, not cloned per reader.
+        let mut published: std::collections::HashSet<String> = std::collections::HashSet::new();
         for i in self.study_order() {
+            self.publish_sources_once(i, &mut published);
             self.update_study(i);
         }
     }
 
     fn recompute_all(&mut self) {
-        for i in 0..self.studies.len() {
+        // Sources first, so a consumer recomputes against this series' values.
+        for i in self.study_order() {
             self.recompute_study(i);
         }
     }
@@ -1549,9 +1581,7 @@ impl Chart {
                 }
             }
         }
-        for i in 0..self.studies.len() {
-            self.update_study(i);
-        }
+        self.update_studies();
     }
 
     /// The bars to show: raw (or adjusted for dividends), then changed by
@@ -2067,6 +2097,64 @@ mod tests {
         let _ = uid;
     }
 
+    /// Two studies reading the same source plot copy it into the shared map
+    /// once in a frame, not once per reader (they share the same Arc).
+    #[test]
+    fn a_frame_publishes_each_source_plot_once() {
+        use std::sync::atomic::Ordering;
+        let mut c = chart();
+        c.apply(Event::Bars {
+            chart: 1,
+            bars: bars(20, 0),
+            complete: true,
+        });
+        let env = opentern_pine::Env {
+            sources: c.sources.clone(),
+            ..Default::default()
+        };
+        let src = opentern_pine::compile(
+            "//@version=6\nindicator(\"src\")\nplot(close * 2, \"Sig\")",
+            "src.pine",
+            env.clone(),
+        )
+        .unwrap();
+        let src_uid = c.add_instance(
+            Instance::with_factory(src.meta(), &Inputs::default(), src.factory()),
+            StudyLook::defaults(src.meta()),
+            None,
+            true,
+        );
+        let con = opentern_pine::compile(
+            "//@version=6\nindicator(\"con\")\ns = input.source(close, \"S\")\nplot(s)",
+            "con.pine",
+            env,
+        )
+        .unwrap();
+        let mut inputs = Inputs::default();
+        inputs.set("s", Value::Text(opentern_pine::study_source_key(src_uid, 0)));
+        let mut consumers = Vec::new();
+        for _ in 0..2 {
+            consumers.push(c.add_instance(
+                Instance::with_factory(con.meta(), &inputs, con.factory()),
+                StudyLook::defaults(con.meta()),
+                None,
+                true,
+            ));
+        }
+        c.publish_calls.store(0, Ordering::Relaxed);
+        c.update_studies();
+        assert_eq!(
+            c.publish_calls.load(Ordering::Relaxed),
+            1,
+            "each source plot is copied once a frame"
+        );
+        let source = c.studies.iter().find(|s| s.uid == src_uid).unwrap();
+        let want = *source.inst.out.plots[0].last().unwrap();
+        for uid in consumers {
+            let s = c.studies.iter().find(|s| s.uid == uid).unwrap();
+            assert!((s.inst.out.plots[0].last().unwrap() - want).abs() < 1e-9);
+        }
+    }
     /// A study that reads another one steps after it, so it sees this bar.
     #[test]
     fn studies_step_in_dependency_order() {

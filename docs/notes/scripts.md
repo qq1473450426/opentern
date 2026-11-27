@@ -179,8 +179,11 @@ Moved out of `CLAUDE.md` (Nov 2026) to keep the briefing short. Keep it current:
   source study changes or goes), and `StudyView::title_in` names the study and plot in the
   legend. A study's uid is saved in the layout (`SavedStudy::uid`, restored with
   `Chart::claim_uid`) so links survive a restart; the study dialog's `source_choices` lists
-  the other studies' plots. Reading one inside `request.security` is a plain error (the plot
-  has this chart's bars). Regression tests: `hunt::input_source_*`,
+  the other studies' plots. The map's values are `Arc<Vec<f64>>` copies of the producer's
+  output: the producer mutates its output in place every tick, so it cannot be shared as is,
+  but `Chart::update_studies` copies each source plot once per frame (not once per reader) and
+  reuses that Arc for every consumer. Reading one inside `request.security` is a plain error
+  (the plot has this chart's bars). Regression tests: `hunt::input_source_*`,
   `chart::tests::an_input_source_reads_another_studys_plot`, `a_saved_layout_keeps_study_uids`,
   `dialogs::study::tests::source_choices_list_the_other_indicators_plots`.
 - **Feed refreshes are stepped, not replayed** (27 Nov 2026): a feed that is first loaded still
