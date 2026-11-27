@@ -237,6 +237,9 @@ pub(crate) struct G {
     pub keep_all: bool,
     /// Inside a request: nothing is drawn, ordered, logged or alerted.
     pub quiet: bool,
+    /// How many requests are running inside each other (a request whose
+    /// prelude or post calls a function holding another one nests them).
+    pub sec_nest: usize,
     /// The local day of the newest bar, and the day's first bar's time.
     pub day: (i64, i64),
     /// Series `request.security` asked for that aren't loaded yet.
@@ -275,6 +278,7 @@ impl G {
             all: Arc::default(),
             keep_all: false,
             quiet: false,
+            sec_nest: 0,
             day: (i64::MIN, 0),
             wanted: Vec::new(),
             market,
