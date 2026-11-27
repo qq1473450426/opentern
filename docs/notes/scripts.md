@@ -197,7 +197,19 @@ Moved out of `CLAUDE.md` (Nov 2026) to keep the briefing short. Keep it current:
   the feeds it read, since `wanted` only keeps ones a run missed), and both the Replay and
   the Step paths are filtered by it. With symbol sync on, every chart does change symbol,
   and then every one of them re-runs, on the workers.
-- **Heavy work is spread over frames, and whole-history runs go to workers**
+
+- **Loop, late-feed and failed-run guarantees** (28 Nov 2026): `input.source` links must stay
+  acyclic. `Chart::reaches` walks a study's source chain; the study dialog's
+  `source_choices` drops choices that would close a loop, `Chart::set_inputs` refuses such a
+  link (the input falls back to `close`) and `break_source_cycles` does the same for loops
+  that come from a saved layout or a script restore; `study_order` then steps sources before
+  the studies reading them. On the worker side a study has at most one run in flight
+  (`StudyView.inflight`, result generation checked on install), a panicked run sets
+  `StudyView.failed` so `update_study` never replays it inline, `PineStudy::needs_replay`
+  makes the tick path run the history again once the feed is there, and
+  `Chart::forget_pending_jobs` drops (and invalidates) runs when the chart's data session id
+  changes. A worker pool that cannot spawn logs it once and leaves studies stale rather than
+  counting phantom runs.- **Heavy work is spread over frames, and whole-history runs go to workers**
   (27 Nov 2026): a script's first full run costs its whole history (e.g. a 4h chart with
   a 5m request.security), so four charts arriving together used to freeze the window for
   many seconds. Now:
