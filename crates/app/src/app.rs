@@ -126,6 +126,9 @@ pub struct App {
     pub multi: crate::multi::Multi,
     pub(crate) drawings_saved: u64,
     last_style_edit: Option<(u64, Instant)>,
+    /// Data events left for later frames: one chart's bars a frame, so
+    /// opening a layout with several heavy scripts doesn't stall the UI.
+    pub(crate) deferred_events: Vec<opentern_data::Event>,
     /// Worker threads that run script studies' whole histories, so no frame
     /// ever replays a script.
     pub(crate) jobs: crate::study_jobs::Jobs,
@@ -283,6 +286,7 @@ impl App {
             multi: Default::default(),
             drawings_saved: 0,
             last_style_edit: None,
+            deferred_events: Vec::new(),
             jobs: crate::study_jobs::Jobs::new({
                 let wake = ctx.clone();
                 std::sync::Arc::new(move || wake.request_repaint())
@@ -1205,11 +1209,29 @@ impl App {
         if std::mem::take(&mut self.quotes_due) {
             self.subscribe_quotes();
         }
-        for e in self.hub.poll() {
+        // Events left from earlier frames first (their order kept), then what
+        // the hub has. Only one chart's bars are applied per frame: replacing
+        // a chart's series replays its studies, and a heavy script can take a
+        // good part of a second, so a four-chart layout's data arriving
+        // together would otherwise freeze a single frame.
+        let mut batch: Vec<opentern_data::Event> = std::mem::take(&mut self.deferred_events);
+        batch.extend(self.hub.poll());
+        let mut rest = batch.into_iter();
+        let mut bars = 0;
+        let mut deferred = Vec::new();
+        while let Some(e) = rest.next() {
             // Sessions the alert watcher opened for itself.
             let Some(e) = self.alerts.watcher.apply(e) else {
                 continue;
             };
+            if matches!(e, opentern_data::Event::Bars { .. }) {
+                if bars >= 1 {
+                    deferred.push(e);
+                    deferred.extend(rest);
+                    break;
+                }
+                bars += 1;
+            }
             match e {
                 Event::Extended { id, ext } => {
                     let slots = self.slots.iter_mut().flatten().map(|s| &mut s.chart);
@@ -1309,6 +1331,10 @@ impl App {
                     }
                 }
             }
+        }
+        if !deferred.is_empty() {
+            self.deferred_events = deferred;
+            self.egui_ctx.request_repaint_after(std::time::Duration::from_millis(1));
         }
     }
 
