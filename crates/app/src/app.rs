@@ -695,6 +695,9 @@ impl App {
             self.quotes_due = true;
         }
         self.hub.send(Request::Close { chart: self.chart.id });
+        // The new session id can't receive worker runs already in flight:
+        // let the studies queue again for the new data instead of waiting.
+        self.chart.forget_pending_jobs();
         self.chart.id = crate::chart::new_session_id();
         self.hub.send(Request::Open {
             chart: self.chart.id,
