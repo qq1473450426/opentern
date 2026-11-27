@@ -17,7 +17,8 @@ pub mod ui;
 use jiff::tz::TimeZone;
 use opentern_core::{Bar, Symbol, Timeframe};
 use opentern_data::{Event, Status};
-use opentern_series::study::{Inputs, Instance, Meta, Placement, sessions};
+use opentern_pine::{Sources, parse_study_source};
+use opentern_series::study::{InputKind, Inputs, Instance, Meta, Placement, Value, sessions};
 use serde::{Deserialize, Serialize};
 pub use style::{ChartStyle, StudyLook};
 
@@ -261,6 +262,9 @@ pub struct Chart {
     pub pending_scripts: Vec<SavedStudy>,
     /// A script's latest error, by study, shown in its legend row.
     pub study_errors: std::collections::HashMap<u64, String>,
+    /// Other indicators' plots for `input.source`, filled before a study
+    /// that reads one runs (the same map the study's `Env` holds).
+    pub sources: Sources,
     /// The symbol's timezone (sessions) and the display timezone.
     pub sym_tz: TimeZone,
     pub tz: TimeZone,
@@ -425,6 +429,7 @@ impl Chart {
             data_version: 0,
             pending_scripts: Vec::new(),
             study_errors: Default::default(),
+            sources: Sources::default(),
         };
         c.apply_timezone();
         c
@@ -713,15 +718,15 @@ impl Chart {
             },
         };
         let uid = self.new_uid();
-        let mut inst = Instance::new(meta, inputs);
-        inst.recompute(&self.bars, &self.sessions, self.tf);
         self.studies.push(StudyView {
             uid,
-            inst,
+            inst: Instance::new(meta, inputs),
             look: look.fitted(meta),
             visible: true,
             pane,
         });
+        self.recompute_study(self.studies.len() - 1);
+        self.refresh_dependents(uid);
         self.touch();
         uid
     }
@@ -755,8 +760,6 @@ impl Chart {
             },
         };
         let uid = self.new_uid();
-        let mut inst = inst;
-        inst.recompute(&self.bars, &self.sessions, self.tf);
         self.studies.push(StudyView {
             uid,
             look: look.fitted(meta),
@@ -764,6 +767,8 @@ impl Chart {
             visible,
             pane,
         });
+        self.recompute_study(self.studies.len() - 1);
+        self.refresh_dependents(uid);
         self.touch();
         uid
     }
@@ -771,13 +776,14 @@ impl Chart {
     /// Swaps a study's instance (a script whose outputs changed shape),
     /// keeping its place and as much of its look as still fits.
     pub fn replace_instance(&mut self, uid: u64, inst: Instance) {
-        let (bars, sess, tf) = (&self.bars, &self.sessions, self.tf);
-        if let Some(s) = self.studies.iter_mut().find(|s| s.uid == uid) {
-            let mut inst = inst;
-            inst.recompute(bars, sess, tf);
-            s.look = s.look.fitted(inst.meta);
-            s.inst = inst;
-        }
+        let Some(i) = self.studies.iter().position(|s| s.uid == uid) else {
+            return;
+        };
+        let s = &mut self.studies[i];
+        s.look = s.look.fitted(inst.meta);
+        s.inst = inst;
+        self.recompute_study(i);
+        self.refresh_dependents(uid);
     }
 
     pub fn bars_arc(&self) -> std::sync::Arc<Vec<Bar>> {
@@ -846,6 +852,7 @@ impl Chart {
         if pane != 0 && !self.studies.iter().any(|s| s.pane == pane) {
             self.panes.retain(|p| p.id != pane);
         }
+        self.refresh_dependents(uid);
         self.touch();
     }
 
@@ -853,15 +860,81 @@ impl Chart {
         self.studies.iter_mut().find(|s| s.uid == uid)
     }
 
+    /// The `input.source` values a study reads from other indicators.
+    fn study_sources(&self, i: usize) -> Vec<String> {
+        let Some(s) = self.studies.get(i) else {
+            return Vec::new();
+        };
+        s.meta()
+            .inputs
+            .iter()
+            .filter(|spec| matches!(spec.kind, InputKind::Source))
+            .filter_map(|spec| match s.inst.inputs.values.get(spec.id)? {
+                Value::Text(t) if parse_study_source(t).is_some() => Some(t.clone()),
+                _ => None,
+            })
+            .collect()
+    }
+
+    /// Fills `sources` with the plots a study is about to read.
+    fn publish_sources(&self, i: usize) {
+        for key in self.study_sources(i) {
+            let (uid, plot) = parse_study_source(&key).unwrap_or((0, 0));
+            let vals = self
+                .studies
+                .iter()
+                .find(|s| s.uid == uid)
+                .and_then(|s| s.inst.out.plots.get(plot))
+                .cloned()
+                .unwrap_or_default();
+            self.sources
+                .write()
+                .unwrap_or_else(|e| e.into_inner())
+                .insert(key, std::sync::Arc::new(vals));
+        }
+    }
+
+    /// Recomputes the studies whose `input.source` reads study `uid`'s
+    /// plots (its values changed, or it came or went).
+    fn refresh_dependents(&mut self, uid: u64) {
+        let dependents: Vec<usize> = (0..self.studies.len())
+            .filter(|i| {
+                self.study_sources(*i)
+                    .iter()
+                    .any(|key| parse_study_source(key).is_some_and(|(u, _)| u == uid))
+            })
+            .collect();
+        for i in dependents {
+            self.recompute_study(i);
+        }
+    }
+
+    fn update_study(&mut self, i: usize) {
+        self.publish_sources(i);
+        let (bars, sess, tf) = (&self.bars, &self.sessions, self.tf);
+        self.studies[i].inst.update(bars, sess, tf);
+    }
+
+
+    fn recompute_study(&mut self, i: usize) {
+        self.publish_sources(i);
+        let (bars, sess, tf) = (&self.bars, &self.sessions, self.tf);
+        self.studies[i].inst.recompute(bars, sess, tf);
+    }
+
     /// New inputs for a study: it recomputes from the first bar.
     pub fn set_inputs(&mut self, uid: u64, inputs: &Inputs) {
-        let (bars, sess, tf) = (&self.bars, &self.sessions, self.tf);
-        if let Some(s) = self.studies.iter_mut().find(|s| s.uid == uid) {
-            // Keeps how the study is built (a script's factory, or outputs
-            // that come from a Python process).
-            let was = s.inst.levels();
-            s.inst = s.inst.with_inputs(inputs);
-            s.inst.recompute(bars, sess, tf);
+        let Some(i) = self.studies.iter().position(|s| s.uid == uid) else {
+            return;
+        };
+        // Keeps how the study is built (a script's factory, or outputs
+        // that come from a Python process).
+        let was = self.studies[i].inst.levels();
+        self.studies[i].inst = self.studies[i].inst.with_inputs(inputs);
+        self.recompute_study(i);
+        self.refresh_dependents(uid);
+        {
+            let s = &mut self.studies[i];
             // Levels follow the inputs they're made of, unless they've
             // been set by hand in the Style tab.
             for ((h, was), now) in s.look.hlines.iter_mut().zip(was).zip(s.inst.levels()) {
@@ -879,8 +952,8 @@ impl Chart {
     }
 
     fn recompute_all(&mut self) {
-        for s in &mut self.studies {
-            s.inst.recompute(&self.bars, &self.sessions, self.tf);
+        for i in 0..self.studies.len() {
+            self.recompute_study(i);
         }
     }
 
@@ -1097,8 +1170,8 @@ impl Chart {
                 }
             }
         }
-        for s in &mut self.studies {
-            s.inst.update(&self.bars, &self.sessions, self.tf);
+        for i in 0..self.studies.len() {
+            self.update_study(i);
         }
     }
 
@@ -1302,6 +1375,64 @@ mod tests {
     fn chart() -> Chart {
         let sym = opentern_core::starter_watchlist().remove(0);
         Chart::new(1, sym, Timeframe::parse("1h").unwrap())
+    }
+
+    /// Two indicators linked the TradingView way: the consumer's
+    /// input.source names the other study's plot, and the chart publishes
+    /// that plot's values before the consumer runs.
+    #[test]
+    fn an_input_source_reads_another_studys_plot() {
+        let mut c = chart();
+        let b = bars(60, 0);
+        c.apply(Event::Bars {
+            chart: 1,
+            bars: b.clone(),
+            complete: true,
+        });
+        // Scripts compiled for the chart share its sources map (the app's
+        // `pine_env` does the same).
+        let env = opentern_pine::Env {
+            sources: c.sources.clone(),
+            ..Default::default()
+        };
+        let src = opentern_pine::compile(
+            "//@version=6\nindicator(\"src\")\nplot(close * 2, \"Sig\")",
+            "src.pine",
+            env.clone(),
+        )
+        .unwrap();
+        let src_uid = c.add_instance(
+            Instance::with_factory(src.meta(), &Inputs::default(), src.factory()),
+            StudyLook::defaults(src.meta()),
+            None,
+            true,
+        );
+        let con = opentern_pine::compile(
+            "//@version=6\nindicator(\"con\")\ns = input.source(close, \"S\")\nplot(s + s[1])",
+            "con.pine",
+            env,
+        )
+        .unwrap();
+        let mut inputs = Inputs::default();
+        inputs.set("s", Value::Text(opentern_pine::study_source_key(src_uid, 0)));
+        let con_uid = c.add_instance(
+            Instance::with_factory(con.meta(), &inputs, con.factory()),
+            StudyLook::defaults(con.meta()),
+            None,
+            true,
+        );
+        let source = c.studies.iter().find(|s| s.uid == src_uid).unwrap();
+        let consumer = c.studies.iter().find(|s| s.uid == con_uid).unwrap();
+        assert_eq!(source.inst.out.plots[0][10], b[10].close * 2.0);
+        let want = b[10].close * 2.0 + b[9].close * 2.0;
+        assert!(
+            (consumer.inst.out.plots[0][10] - want).abs() < 1e-9,
+            "{}",
+            consumer.inst.out.plots[0][10]
+        );
+        let published = c.sources.read().unwrap();
+        let series = published.get(&opentern_pine::study_source_key(src_uid, 0)).unwrap();
+        assert_eq!(series.len(), b.len());
     }
 
     #[test]
