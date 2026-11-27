@@ -160,6 +160,64 @@ Moved out of `CLAUDE.md` (Nov 2026) to keep the briefing short. Keep it current:
   (`slice.rs`), and the ones below it after (`Body::Late`, compiled last). Requests
   draw, order and log nothing (`G::quiet`). Each symbol + timeframe of a call site is a context
   (`natives/security.rs`) that catches up on bars it wasn't called on.
+- **Requests in nested functions** (27 Nov 2026, a 2,100-line SMC order-block script):
+  a request inside a function that another function calls was sliced against the
+  *declaration* it was compiled at, so its `post` block replayed the top-level
+  statement that made the call (through `array.get` counting as a write) and the
+  request ran itself until the stack overflowed. The top-level statement making the
+  call is now the slice position (`Cx::at_flow`: a declaration has no place in the
+  flow, so the call site compiles the function again) and `slice.rs` treats a
+  function's parameters as locals and pure readers (`get`/`first`/`last`) as
+  non-mutating; a `MAX_NEST` guard in `natives/security.rs` turns any request still
+  calling itself into a plain runtime error. Tests: `hunt::sec_in_a_function_called_by_a_function`,
+  `hunt::sec_slicing_ignores_pure_array_reads`.
+- **Indicators reading each other** (27 Nov 2026): `input.source` can also pick another
+  study's plot. Keys are `study:<uid>:<plot>` (`opentern_pine::study_source_key`); the app
+  fills `Env::sources` from the reading study's inputs just before it runs
+  (`Chart::update_study`/`recompute_study`/`update_studies`, and `refresh_dependents` when a
+  source study changes or goes), and `StudyView::title_in` names the study and plot in the
+  legend. A study's uid is saved in the layout (`SavedStudy::uid`, restored with
+  `Chart::claim_uid`) so links survive a restart; the study dialog's `source_choices` lists
+  the other studies' plots. Reading one inside `request.security` is a plain error (the plot
+  has this chart's bars). Regression tests: `hunt::input_source_*`,
+  `chart::tests::an_input_source_reads_another_studys_plot`, `a_saved_layout_keeps_study_uids`,
+  `dialogs::study::tests::source_choices_list_the_other_indicators_plots`.
+- **Feed refreshes are stepped, not replayed** (27 Nov 2026): a feed that is first loaded still
+  recomputes the script from the first bar (the history had no values before), but the
+  once-a-minute refresh of a loaded feed only re-steps the forming bar (`Chart::update_studies`,
+  through `App::update_pine` in `feeds.rs`). It used to replay every script's whole history on
+  every refresh — the stutter every minute on a chart with `request.security` on lower
+  timeframes. Refreshed bars are merged by time, so a sliding window doesn't shift the request
+  contexts' indices.
+- **A feed only moves the charts that read it** (27 Nov 2026): `feed_fetched` used to
+  replay every chart's scripts whenever any feed arrived or refreshed, so a symbol picked on
+  one chart re-ran the others' indicators (old values before the worker fix; a visible
+  redraw now). `App::scripts_use_feed` checks the chart's studies for the feed key in
+  `PineStudy::wanted()` or `read_feeds()` (the second is new: `security::from_feed` records
+  the feeds it read, since `wanted` only keeps ones a run missed), and both the Replay and
+  the Step paths are filtered by it. With symbol sync on, every chart does change symbol,
+  and then every one of them re-runs, on the workers.
+- **Heavy work is spread over frames, and whole-history runs go to workers**
+  (27 Nov 2026): a script's first full run costs its whole history (e.g. a 4h chart with
+  a 5m request.security), so four charts arriving together used to freeze the window for
+  many seconds. Now:
+  - poll_events applies one chart's bars a frame (the rest wait in
+    App::deferred_events), so the window paints between them;
+  - a script's whole-history run (Instance::recompute on a factory study) is handed to a
+    worker thread instead (crates/app/src/study_jobs.rs: at most four workers, one core
+    left for the UI, 32 MiB stacks for deep Pine recursion): the chart keeps drawing its
+    old outputs, Chart::next_study_job queues runs (sources before the studies that read
+    them), and Chart::install_study_job swaps a finished instance in only when its
+    generation still matches — new bars or inputs bump the generation and the old result
+    is dropped, then the study runs again. A Done wakes the window.
+  - ticks and new bars stay on the UI thread (Chart::update_studies is about 1 ms); a
+    stale (worker-run) study is skipped there, and drawing guards against its outputs
+    being shorter than the bars.
+  - tests and stills run studies inline (Chart::async_studies is off in headless and
+    OPENTERN_STILL runs), so they can read outputs right after a call;
+  - a request that meets feed bars it never saw the start of (G::needs_replay) still
+    returns na on the forming bar and flags the instance, the belt to this suspenders
+    for inline runs.
 - **Times:** daily and longer bars are stamped 00:00 UTC of their local date, but
   scripts see the session's open and close (`open_in`/`close_in` in `run.rs`);
   `PineStudy::drawings` maps `xloc.bar_time` back. Never use `bar.time` for dates.
