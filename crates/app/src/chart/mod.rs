@@ -951,6 +951,15 @@ impl Chart {
         self.touch();
     }
 
+    /// Re-steps every study on the current bars, publishing the other
+    /// indicators' plots `input.source` reads first (data or a feed
+    /// changed, without recomputing the whole history).
+    pub(crate) fn update_studies(&mut self) {
+        for i in 0..self.studies.len() {
+            self.update_study(i);
+        }
+    }
+
     fn recompute_all(&mut self) {
         for i in 0..self.studies.len() {
             self.recompute_study(i);
