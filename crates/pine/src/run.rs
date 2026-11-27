@@ -29,6 +29,14 @@ const MAX_OPS: u64 = 5_000_000;
 /// A colour that draws nothing (alpha 0; never 0, which means "palette").
 pub(crate) const INVISIBLE: u32 = 0xFFFF_FF00;
 
+/// What an `input.source` reads: a field of the bar, or another indicator's
+/// plot on this chart (by its [`crate::study_source_key`]).
+#[derive(Clone, Debug)]
+pub(crate) enum Src {
+    Field(Field),
+    Study(Arc<str>),
+}
+
 #[derive(Clone, Debug)]
 pub(crate) struct Ring<T> {
     buf: VecDeque<T>,
@@ -539,7 +547,7 @@ pub(crate) type Args = smallvec::SmallVec<[V; 6]>;
 pub(crate) struct X<'a> {
     pub p: &'a Program,
     pub inputs: &'a [V],
-    pub srcs: &'a [Field],
+    pub srcs: &'a [Src],
     pub g: &'a mut G,
 }
 
@@ -571,10 +579,7 @@ impl X<'_> {
                 field(&b, *fld, self.g.index as i64, self.g)
             }
             E::In(i) => self.inputs[*i as usize].clone(),
-            E::InSrc(i) => {
-                let b = self.g.bar();
-                field(&b, self.srcs[*i as usize], self.g.index as i64, self.g)
-            }
+            E::InSrc(i) => self.src_value(*i, 0)?,
             E::Neg(x) => neg(&self.eval(x, f, root)?),
             E::Not(x) => V::Bool(!self.eval(x, f, root)?.truthy()),
             E::Bin(op, a, b) => {
@@ -644,7 +649,7 @@ impl X<'_> {
                 let Some(k) = index_of(&self.eval(k, f, root)?)? else {
                     return Ok(V::Na);
                 };
-                self.bar_back(self.srcs[*i as usize], k)
+                self.src_value(*i, k)?
             }
             E::If(branches, otherwise) => {
                 for (c, b) in branches {
@@ -801,6 +806,36 @@ fn order_args(fname: &str, params: &[&str], vals: Args, names: &[Option<Arc<str>
 }
 
 impl X<'_> {
+    /// An `input.source` value `k` bars back: a bar field, or another
+    /// indicator's plot (same bar series, so the same index).
+    fn src_value(&self, i: u16, k: usize) -> R<V> {
+        match &self.srcs[i as usize] {
+            Src::Field(f) => Ok(if k == 0 {
+                field(&self.g.bar(), *f, self.g.index as i64, self.g)
+            } else {
+                self.bar_back(*f, k)
+            }),
+            Src::Study(key) => {
+                // Its bars are this chart's; inside a request they're the
+                // requested timeframe's, where the plot doesn't line up.
+                if self.g.quiet {
+                    return Err(Stop::Err(
+                        "request.security() can't read another indicator's plot on a different timeframe.".into(),
+                    ));
+                }
+                let Some(k) = self.g.index.checked_sub(k) else {
+                    return Ok(V::Na);
+                };
+                let sources = self.g.env.sources.read().unwrap_or_else(|e| e.into_inner());
+                Ok(sources
+                    .get(&**key)
+                    .and_then(|v| v.get(k))
+                    .filter(|x| x.is_finite())
+                    .map_or(V::Na, |x| V::Float(*x)))
+            }
+        }
+    }
+
     fn bar_back(&self, fld: Field, k: usize) -> V {
         match self.g.bars.get(k) {
             Some(b) => field(b, fld, self.g.index as i64 - k as i64, self.g),
@@ -1364,7 +1399,7 @@ impl X<'_> {
 pub struct PineStudy {
     prog: Arc<Program>,
     inputs: Arc<[V]>,
-    srcs: Arc<[Field]>,
+    srcs: Arc<[Src]>,
     root: Frame,
     g: G,
     error: Option<Error>,
@@ -1429,9 +1464,14 @@ impl PineStudy {
                 Conv::FloatChoice => V::Float(text(inputs).parse().unwrap_or(0.0)),
             };
             if d.conv == Conv::Source {
-                srcs.push(Field::by_name(&text(inputs)).unwrap_or(Field::Close));
+                let t = text(inputs);
+                // A bar field by name, else another indicator's plot key.
+                srcs.push(match Field::by_name(&t) {
+                    Some(f) => Src::Field(f),
+                    None => Src::Study(Arc::from(t)),
+                });
             } else {
-                srcs.push(Field::Close);
+                srcs.push(Src::Field(Field::Close));
             }
             vals.push(v);
         }

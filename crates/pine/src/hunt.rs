@@ -455,6 +455,63 @@ fn sec_slicing_ignores_pure_array_reads() {
     assert_eq!(p[0][39], 39.0);
 }
 
+/// `input.source` can be another indicator's plot on the chart (TradingView's
+/// way of linking two indicators), feeding the values the app publishes.
+#[test]
+fn input_source_can_be_another_indicators_plot() {
+    use opentern_series::study::Value;
+    let key = crate::study_source_key(7, 2);
+    let env = Env::default();
+    env.sources.write().unwrap().insert(
+        key.clone(),
+        std::sync::Arc::new((0..80).map(|i| 100.0 + i as f64).collect()),
+    );
+    let mut inputs = Inputs::default();
+    inputs.set("s", Value::Text(key));
+    let s = load(6, "s = input.source(close, \"S\")\nplot(s)\nplot(s[2])", env);
+    let mut st = s.study(&inputs);
+    let out = st.run(&hours(80), H1);
+    assert!(st.error().is_none(), "{:?}", st.error());
+    assert_eq!(out.plots[0][10], 110.0);
+    assert_eq!(out.plots[1][10], 108.0);
+}
+
+/// The same, but for a key that isn't filled in (the other indicator was
+/// removed): na, not a crash.
+#[test]
+fn input_source_of_a_missing_plot_is_na() {
+    use opentern_series::study::Value;
+    let mut inputs = Inputs::default();
+    inputs.set("s", Value::Text(crate::study_source_key(99, 0)));
+    let s = load(6, "s = input.source(close, \"S\")\nplot(s)", Env::default());
+    let mut st = s.study(&inputs);
+    let out = st.run(&hours(20), H1);
+    assert!(st.error().is_none(), "{:?}", st.error());
+    assert!(out.plots[0].iter().all(|v| v.is_nan()));
+}
+
+/// Another indicator's plot has this chart's bars; inside request.security
+/// (the requested timeframe's bars) it can't be read: a plain error says so.
+#[test]
+fn input_source_of_another_indicator_in_a_request() {
+    use opentern_series::study::Value;
+    let env = Env::default();
+    env.sources
+        .write()
+        .unwrap()
+        .insert(crate::study_source_key(1, 0), std::sync::Arc::new(vec![1.0; 40]));
+    let mut inputs = Inputs::default();
+    inputs.set("s", Value::Text(crate::study_source_key(1, 0)));
+    let s = load(
+        6,
+        "s = input.source(close, \"S\")\nplot(request.security(syminfo.tickerid, \"240\", s))",
+        env,
+    );
+    let mut st = s.study(&inputs);
+    st.run(&hours(40), H1);
+    assert!(st.error().is_some());
+}
+
 #[test]
 fn date_inputs_are_dates() {
     let s = load(
