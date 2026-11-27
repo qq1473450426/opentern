@@ -486,6 +486,9 @@ fn from_feed(
             V::Na
         });
     };
+    if !x.g.feeds_read.iter().any(|(s, t)| *s == symbol && *t == st.tf) {
+        x.g.feeds_read.push((symbol.clone(), st.tf));
+    }
     let bar = x.g.bar();
     // A state that never saw this feed's start (the script ran before the
     // feed loaded) can't be caught up on a forming bar: doing it here would
