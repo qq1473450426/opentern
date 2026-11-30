@@ -102,6 +102,9 @@ pub struct AiTrader {
     pub decisions: VecDeque<DecisionView>,
     pub last_decision: Option<DecisionView>,
     pub last_bar: i64,
+    /// The newest bar time seen across the charts; frames that beat it are
+    /// skipped before the (cloning) snapshot collection.
+    pub last_seen: i64,
     pub status: String,
     pub dirty: bool,
     pub model_path: PathBuf,
@@ -137,6 +140,7 @@ impl AiTrader {
             decisions: VecDeque::new(),
             last_decision: None,
             last_bar: 0,
+            last_seen: 0,
             status: String::new(),
             dirty: false,
             model_path,
@@ -178,6 +182,7 @@ impl AiTrader {
         self.last_decision = None;
         self.equity_curve.clear();
         self.last_bar = 0;
+        self.last_seen = 0;
         self.status = crate::i18n::tr("Account reset").to_string();
         self.dirty = true;
     }
@@ -396,8 +401,22 @@ impl crate::app::App {
         if !self.ai.running {
             return;
         }
-        let mut snaps = Vec::new();
         let n = self.slots.len().max(1);
+        // A frame without a new bar on any chart costs one timestamp read, not
+        // a copy of every chart's bars and study plots.
+        let mut newest = 0i64;
+        for i in 0..n {
+            self.with_slot(i, |app| {
+                if let Some(b) = app.chart.bars.last() {
+                    newest = newest.max(b.time);
+                }
+            });
+        }
+        if newest <= self.ai.last_seen {
+            return;
+        }
+        self.ai.last_seen = newest;
+        let mut snaps = Vec::new();
         for i in 0..n {
             self.with_slot(i, |app| snaps.push(snapshot(&app.chart)));
         }
@@ -475,6 +494,7 @@ mod tests {
             decisions: VecDeque::new(),
             last_decision: None,
             last_bar: 0,
+            last_seen: 0,
             status: String::new(),
             dirty: false,
             model_path: std::env::temp_dir().join("opentern-ai-app-test.bin"),
