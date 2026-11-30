@@ -3292,6 +3292,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "opentern-ai"
+version = "0.3.9"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "opentern-core"
 version = "0.3.9"
 dependencies = [
