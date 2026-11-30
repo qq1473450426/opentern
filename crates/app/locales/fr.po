@@ -530,6 +530,9 @@ msgstr "Offres"
 msgid "Asks added (+) or pulled (−) in the last {win}"
 msgstr "Offres ajoutées (+) ou retirées (−) sur les {win} dernières"
 
+msgid "At bar close"
+msgstr ""
+
 msgid "Attach files"
 msgstr "Joindre des fichiers"
 
@@ -873,6 +876,9 @@ msgstr "Fête du Canada"
 msgid "Cancel"
 msgstr "Annuler"
 
+msgid "Cancel after {0} bars"
+msgstr ""
+
 msgid "Cancel the working orders on this symbol"
 msgstr "Annuler les ordres en attente sur ce symbole"
 
@@ -1021,9 +1027,6 @@ msgstr ""
 msgid "Charts download their prices again when you open them. Older minute and hour bars may not come back: data sources only keep recent ones (Yahoo: about a week of 1-minute bars, 60 days of 15-minute). Muhurat and other special sessions recorded live won't come back either."
 msgstr "Les graphiques retéléchargent leurs prix à l'ouverture. Les anciennes barres de minutes et d'heures peuvent ne pas revenir : les sources ne gardent que les récentes (Yahoo : environ une semaine de barres d'une minute, 60 jours de 15 minutes). Les séances Muhurat et autres séances spéciales enregistrées en direct ne reviendront pas non plus."
 
-msgid "Charts in the decision"
-msgstr ""
-
 msgid "Charts, scripts and backtests. All on your own machine."
 msgstr "Graphiques, scripts et backtests. Tout sur votre machine."
 
@@ -1073,9 +1076,6 @@ msgstr "Choisir un dossier de scripts"
 
 msgid "Choose a snapshots folder"
 msgstr "Choisir un dossier de captures"
-
-msgid "Choose at least one chart"
-msgstr ""
 
 msgid "Choose file"
 msgstr "Choisir un fichier"
@@ -1982,6 +1982,9 @@ msgstr "Tout le reste a été importé, mais cet ordinateur ne peut pas enregist
 msgid "Exchange"
 msgstr "Bourse"
 
+msgid "Execution"
+msgstr ""
+
 msgid "Exit {side}"
 msgstr "Sortie {side}"
 
@@ -2489,9 +2492,6 @@ msgstr "Valeurs des indicateurs"
 msgid "Indicators"
 msgstr "Indicateurs"
 
-msgid "Indicators on these charts feed the state; up to eight charts."
-msgstr ""
-
 msgid "Indicators, metrics and strategies (/)"
 msgstr "Indicateurs, métriques et stratégies (/)"
 
@@ -2727,6 +2727,24 @@ msgstr "Par ex. 15, 4h, D, W ou 3M"
 
 msgid "Limit"
 msgstr "Limite"
+
+msgid "Limit expired"
+msgstr ""
+
+msgid "Limit filled"
+msgstr ""
+
+msgid "Limit order"
+msgstr ""
+
+msgid "Limit order at {0}"
+msgstr ""
+
+msgid "Limit order waiting at {0}"
+msgstr ""
+
+msgid "Limit placed"
+msgstr ""
 
 msgid "Limit price"
 msgstr "Prix limite"
@@ -3461,6 +3479,9 @@ msgstr "Nouvel espace"
 msgid "News"
 msgstr "Actualités"
 
+msgid "Next chart"
+msgstr ""
+
 msgid "Next earnings {0}\nEstimate {1}"
 msgstr "Prochains résultats {0}\nEstimation {1}"
 
@@ -3717,6 +3738,9 @@ msgstr "Non"
 msgid "Offset"
 msgstr "Décalage"
 
+msgid "Offset {0}% below a long / above a short"
+msgstr ""
+
 msgid "Ok"
 msgstr "OK"
 
@@ -3743,6 +3767,9 @@ msgstr "Une fois par barre"
 
 msgid "Once per bar close"
 msgstr "Une fois à la clôture de la barre"
+
+msgid "One chart per AI trader: its bars, its studies and its signals feed the state."
+msgstr ""
 
 msgid "Only once"
 msgstr "Une seule fois"
@@ -4159,6 +4186,9 @@ msgstr "Appuyez sur les touches"
 
 msgid "Previous 7 days"
 msgstr "7 derniers jours"
+
+msgid "Previous chart"
+msgstr ""
 
 msgid "Previous layout"
 msgstr "Disposition précédente"
@@ -5551,6 +5581,9 @@ msgstr "La calculatrice dans la barre d'une position longue ou courte calcule co
 msgid "The chart reloads when you save there"
 msgstr "Le graphique se recharge quand vous y enregistrez"
 
+msgid "The chart this AI trader watches and trades"
+msgstr ""
+
 msgid "The colour picker has a Custom tab: a spectrum, a hue bar, and hex and RGB."
 msgstr "Le sélecteur de couleurs a un onglet Personnalisé : un spectre, une barre de teinte, et hex et RGB."
 
@@ -5573,6 +5606,9 @@ msgstr "Le téléchargement est arrivé endommagé. Réessayez."
 
 msgid "The equity chart starts at the first trade"
 msgstr "Le graphique du capital commence au premier trade"
+
+msgid "The equity curve starts with the first decision"
+msgstr ""
 
 msgid "The gateway URL should look like https://localhost:5000"
 msgstr "L'URL de la passerelle doit ressembler à https://localhost:5000"

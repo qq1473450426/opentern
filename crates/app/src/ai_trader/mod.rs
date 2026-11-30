@@ -14,11 +14,11 @@ use opentern_ai::config::Config;
 use opentern_ai::learning::Learner;
 use opentern_ai::paper::{PaperAccount, PaperConfig};
 use opentern_ai::reward::{RewardConfig, StepOutcome, reward};
-use opentern_ai::risk::{RiskAccount, RiskGuard, RiskLimits};
+use opentern_ai::risk::{Approved, RiskAccount, RiskGuard, RiskLimits};
 use opentern_ai::sac::{Agent, Transition};
 
 use opentern_ai::snapshot::{ChartSnapshot, IndicatorSnapshot, PlotSnapshot};
-use opentern_ai::state::{BehaviorView, MAX_CHARTS, StateBuilder};
+use opentern_ai::state::{BehaviorView, StateBuilder};
 use serde::{Deserialize, Serialize};
 use trainer::Trainer;
 
@@ -55,7 +55,15 @@ struct SavedState {
     cfg: Config,
     limits: RiskLimits,
     paper: PaperConfig,
-    bindings: Vec<bool>,
+    /// The chart slot this AI trader watches and trades.
+    #[serde(default)]
+    chart_slot: usize,
+    #[serde(default)]
+    execution: ExecutionMode,
+    #[serde(default = "default_limit_offset")]
+    limit_offset: f32,
+    #[serde(default = "default_limit_expiry")]
+    limit_expiry: u32,
     auto_learn: bool,
     tab: Tab,
     /// Bumped when a validated candidate replaces the live model.
@@ -67,6 +75,32 @@ fn one() -> u32 {
     1
 }
 
+fn default_limit_offset() -> f32 {
+    0.002
+}
+
+fn default_limit_expiry() -> u32 {
+    3
+}
+
+/// How a decided order reaches the paper account.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ExecutionMode {
+    /// Market at the closed bar's close.
+    #[default]
+    BarClose,
+    /// A resting limit order near the close, filled by a later bar.
+    Limit,
+}
+
+/// A resting limit order: what to open if the price touches `price`.
+#[derive(Clone, Debug)]
+pub struct PendingLimit {
+    pub approved: Approved,
+    pub price: f64,
+    pub bars_left: u32,
+}
+
 impl Default for SavedState {
     fn default() -> Self {
         SavedState {
@@ -74,11 +108,10 @@ impl Default for SavedState {
             cfg: Config::default(),
             limits: RiskLimits::default(),
             paper: PaperConfig::default(),
-            bindings: {
-                let mut b = vec![false; MAX_CHARTS];
-                b[0] = true;
-                b
-            },
+            chart_slot: 0,
+            execution: ExecutionMode::default(),
+            limit_offset: default_limit_offset(),
+            limit_expiry: default_limit_expiry(),
             auto_learn: true,
             tab: Tab::Overview,
             model_version: 1,
@@ -109,7 +142,13 @@ pub struct AiTrader {
     pub running: bool,
     pub auto_learn: bool,
     pub tab: Tab,
-    pub bindings: Vec<bool>,
+    /// The one chart slot this trader watches, its state and its trading.
+    pub chart_slot: usize,
+    pub execution: ExecutionMode,
+    pub limit_offset: f32,
+    pub limit_expiry: u32,
+    /// Resting limit order waiting for a later bar, if any.
+    pub pending_limit: Option<PendingLimit>,
     pub decisions: VecDeque<DecisionView>,
     pub last_decision: Option<DecisionView>,
     pub last_bar: i64,
@@ -148,8 +187,6 @@ impl AiTrader {
         if model_path.exists() {
             learner.load(&model_path);
         }
-        let mut bindings = saved.bindings;
-        bindings.resize(MAX_CHARTS, false);
         let paper = PaperAccount::new(saved.paper.clone());
         AiTrader {
             cfg: saved.cfg,
@@ -161,7 +198,11 @@ impl AiTrader {
             running: false,
             auto_learn: saved.auto_learn,
             tab: saved.tab,
-            bindings,
+            chart_slot: saved.chart_slot,
+            execution: saved.execution,
+            limit_offset: saved.limit_offset.clamp(0.0002, 0.02),
+            limit_expiry: saved.limit_expiry.clamp(1, 20),
+            pending_limit: None,
             decisions: VecDeque::new(),
             last_decision: None,
             last_bar: 0,
@@ -189,7 +230,10 @@ impl AiTrader {
             cfg: self.cfg.clone(),
             limits: self.limits.clone(),
             paper: self.paper_cfg.clone(),
-            bindings: self.bindings.clone(),
+            chart_slot: self.chart_slot,
+            execution: self.execution,
+            limit_offset: self.limit_offset,
+            limit_expiry: self.limit_expiry,
             auto_learn: self.auto_learn,
             tab: self.tab,
             model_version: self.model_version,
@@ -341,47 +385,66 @@ impl AiTrader {
         }
     }
 
-    /// One closed-bar decision. Charts are the snapshots of every chart, in
-    /// slot order; bindings pick which ones feed the agent.
-    pub fn step(&mut self, charts: &[ChartSnapshot]) {
+    /// One decision for this trader's chart, on a new closed bar. The state
+    /// comes from that chart's bars and indicators only.
+    pub fn step(&mut self, chart: &ChartSnapshot) {
         if !self.running {
             return;
         }
-        let selected: Vec<ChartSnapshot> = charts
-            .iter()
-            .enumerate()
-            .filter(|(i, _)| self.bindings.get(*i).copied().unwrap_or(false))
-            .map(|(_, c)| c.clone())
-            .collect();
-        if selected.is_empty() {
-            self.status = crate::i18n::tr("Choose at least one chart").to_string();
+        if chart.timestamp == 0 || chart.timestamp == self.last_bar {
             return;
         }
-        let primary = &selected[0];
-        if primary.timestamp == 0 || primary.timestamp == self.last_bar {
-            return;
-        }
-        self.last_bar = primary.timestamp;
-        let Some(bar) = primary.bars.last().copied() else {
+        let Some(bar) = chart.bars.last().copied() else {
             return;
         };
+        self.last_bar = chart.timestamp;
+        let ts = chart.timestamp;
         let price = bar[3] as f64;
+        let (high, low) = (bar[1] as f64, bar[2] as f64);
+        let one = std::slice::from_ref(chart);
         let before_fees = self.paper.fees_paid + self.paper.funding_paid;
         let before_eq = self.paper.equity(price);
         let mut traded = false;
         let mut liquidated = false;
+
+        // Protective exits for an open position run before anything new.
         if self.paper.position.is_some()
-            && let Some(reason) = self
-                .paper
-                .protective_exit(bar[1] as f64, bar[2] as f64, primary.timestamp)
+            && let Some(reason) = self.paper.protective_exit(high, low, ts)
         {
             traded = true;
             liquidated = reason == CloseReason::Liquidation;
         }
+
+        // A resting limit order fills on this bar, or expires after its bars.
+        if let Some(mut pending) = self.pending_limit.take() {
+            let touched = match pending.approved.side {
+                Side::Long => low <= pending.price,
+                Side::Short => high >= pending.price,
+            };
+            if touched {
+                // A gap through the limit fills at the open, which is better.
+                let fill = match pending.approved.side {
+                    Side::Long => pending.price.min(bar[0] as f64),
+                    Side::Short => pending.price.max(bar[0] as f64),
+                };
+                if self.paper.apply(Some(pending.approved), fill, ts) {
+                    traded = true;
+                }
+                self.status = crate::i18n::tr("Limit filled").to_string();
+            } else {
+                pending.bars_left = pending.bars_left.saturating_sub(1);
+                if pending.bars_left > 0 {
+                    self.pending_limit = Some(pending);
+                } else {
+                    self.status = crate::i18n::tr("Limit expired").to_string();
+                }
+            }
+        }
+
         self.paper.accrue_funding(price);
         self.paper.mark(price);
         let account = self.paper.account_view(price);
-        let state = StateBuilder::build(&selected, &account, &self.behavior());
+        let state = StateBuilder::build(one, &account, &self.behavior());
         let (action_vec, sampled) = if self.auto_learn {
             let s = self.learner.agent.sample(&state);
             (s.action, true)
@@ -403,17 +466,38 @@ impl AiTrader {
         let approved = match RiskGuard::approve(&mapped, &self.limits, &risk_account) {
             Ok(a) => a,
             Err(why) => {
-                self.status = format!("{:?}", why);
+                self.status = format!("{why:?}");
                 None
             }
         };
-        if self.paper.apply(approved, price, primary.timestamp) {
-            traded = true;
+
+        let mut limit_price = None;
+        // A limit only waits when flat; with a position open, an opposite or
+        // closing decision is executed at the bar close as usual.
+        if self.pending_limit.is_none()
+            && let Some(a) = approved
+        {
+            if self.execution == ExecutionMode::Limit && self.paper.position.is_none() {
+                let offset = self.limit_offset.clamp(0.0002, 0.02) as f64;
+                let p = match a.side {
+                    Side::Long => price * (1.0 - offset),
+                    Side::Short => price * (1.0 + offset),
+                };
+                limit_price = Some(p);
+                self.pending_limit = Some(PendingLimit {
+                    approved: a,
+                    price: p,
+                    bars_left: self.limit_expiry.clamp(1, 20),
+                });
+                self.status = crate::i18n::tr("Limit placed").to_string();
+            } else if self.paper.apply(Some(a), price, ts) {
+                traded = true;
+            }
         }
         self.paper.mark(price);
         let after_eq = self.paper.equity(price);
         let after = self.paper.account_view(price);
-        let next_state = StateBuilder::build(&selected, &after, &self.behavior());
+        let next_state = StateBuilder::build(one, &after, &self.behavior());
         let costs = (self.paper.fees_paid + self.paper.funding_paid - before_fees).max(0.0);
         let reward = reward(
             before_eq,
@@ -446,7 +530,7 @@ impl AiTrader {
         }
         self.request_training();
         let view = DecisionView {
-            time: primary.timestamp,
+            time: ts,
             side: approved.map(|a| a.side),
             action: [
                 action.direction,
@@ -467,18 +551,13 @@ impl AiTrader {
             self.decisions.pop_front();
         }
         self.equity_curve.push(after_eq as f32);
-        if self.equity_curve.len() > 1000 {
+        if self.equity_curve.len() > 2000 {
             self.equity_curve.remove(0);
         }
-        self.status = if sampled {
-            crate::i18n::tr("Learning").to_string()
-        } else {
-            String::new()
-        };
-        self.last_decision = Some(view);
-        if self.learner.updates > 0 && self.learner.updates.is_multiple_of(100) {
-            self.save_model();
+        if sampled && self.pending_limit.is_none() && limit_price.is_none() {
+            self.status = crate::i18n::tr("Learning").to_string();
         }
+        self.last_decision = Some(view);
         let _ = liquidated;
     }
 }
@@ -552,25 +631,23 @@ impl crate::app::App {
             return;
         }
         let n = self.slots.len().max(1);
-        // A frame without a new bar on any chart costs one timestamp read, not
-        // a copy of every chart's bars and study plots.
+        let slot = self.ai.chart_slot.min(n - 1);
+        self.ai.chart_slot = slot;
         let mut newest = 0i64;
-        for i in 0..n {
-            self.with_slot(i, |app| {
-                if let Some(b) = app.chart.bars.last() {
-                    newest = newest.max(b.time);
-                }
-            });
-        }
+        self.with_slot(slot, |app| {
+            if let Some(b) = app.chart.bars.last() {
+                newest = b.time;
+            }
+        });
         if newest <= self.ai.last_seen {
             return;
         }
         self.ai.last_seen = newest;
-        let mut snaps = Vec::new();
-        for i in 0..n {
-            self.with_slot(i, |app| snaps.push(snapshot(&app.chart)));
+        let mut snap = None;
+        self.with_slot(slot, |app| snap = Some(snapshot(&app.chart)));
+        if let Some(snap) = snap {
+            self.ai.step(&snap);
         }
-        self.ai.step(&snaps);
         if self.ai.dirty {
             let ai = &self.ai;
             ai.save(&mut self.store);
@@ -636,11 +713,11 @@ mod tests {
             running: true,
             auto_learn: true,
             tab: Tab::Overview,
-            bindings: {
-                let mut b = vec![false; MAX_CHARTS];
-                b[0] = true;
-                b
-            },
+            chart_slot: 0,
+            execution: ExecutionMode::BarClose,
+            limit_offset: default_limit_offset(),
+            limit_expiry: default_limit_expiry(),
+            pending_limit: None,
             decisions: VecDeque::new(),
             last_decision: None,
             last_bar: 0,
@@ -662,19 +739,92 @@ mod tests {
         };
         let c = chart_with_bars();
         let s = snapshot(&c);
-        ai.step(std::slice::from_ref(&s));
+        ai.step(&s);
         assert!(ai.paper.trades.len() + usize::from(ai.paper.position.is_some()) <= 2);
         assert!(!ai.learner.replay.is_empty());
         // The same bar never decides twice; a new one does.
         let n = ai.learner.replay.len();
-        ai.step(std::slice::from_ref(&s));
+        ai.step(&s);
         assert_eq!(ai.learner.replay.len(), n);
         let mut c2 = c;
         let last = c2.bars.last_mut().unwrap();
         last.time += 300_000;
         let s2 = snapshot(&c2);
-        ai.step(std::slice::from_ref(&s2));
+        ai.step(&s2);
         assert_eq!(ai.learner.replay.len(), n + 1);
+    }
+
+    #[test]
+    fn a_limit_order_waits_for_its_price() {
+        let mut c = chart_with_bars();
+        let s = snapshot(&c);
+        let mut ai = AiTrader {
+            cfg: Config {
+                hidden: 16,
+                batch_size: 8,
+                buffer_capacity: 32,
+                ..Config::default()
+            },
+            limits: RiskLimits {
+                action: opentern_ai::action::ActionLimits {
+                    direction_threshold: -0.99,
+                    ..Default::default()
+                },
+                ..RiskLimits::default()
+            },
+            paper_cfg: PaperConfig::default(),
+            reward_cfg: RewardConfig::default(),
+            learner: Learner::new(Config {
+                hidden: 16,
+                batch_size: 8,
+                buffer_capacity: 32,
+                ..Config::default()
+            }),
+            paper: PaperAccount::new(PaperConfig::default()),
+            running: true,
+            auto_learn: false,
+            tab: Tab::Overview,
+            chart_slot: 0,
+            execution: ExecutionMode::Limit,
+            limit_offset: 0.002,
+            limit_expiry: 3,
+            pending_limit: None,
+            decisions: VecDeque::new(),
+            last_decision: None,
+            last_bar: 0,
+            last_seen: 0,
+            status: String::new(),
+            dirty: false,
+            model_path: std::env::temp_dir().join("opentern-ai-limit-test.bin"),
+            last_stats: None,
+            equity_curve: Vec::new(),
+            model_version: 1,
+            trainer: None,
+            training: false,
+            pending_validation: Vec::new(),
+            validation: VecDeque::new(),
+            seen_transitions: 0,
+            rejections: 0,
+            live_loss: f32::NAN,
+            candidate_loss: f32::NAN,
+        };
+        ai.step(&s);
+        let pending = ai.pending_limit.as_ref().expect("a resting limit after the first bar");
+        assert!(pending.price < s.bars.last().unwrap()[3] as f64);
+        assert!(ai.paper.position.is_none(), "nothing fills on the bar that placed it");
+        // The next bar trades through the limit: the order fills.
+        c.bars.push(opentern_core::Bar {
+            time: c.bars.last().unwrap().time + 300_000,
+            open: 145.0,
+            high: 150.0,
+            low: 140.0,
+            close: 146.0,
+            volume: 10.0,
+        });
+        let s2 = snapshot(&c);
+        ai.step(&s2);
+        assert!(ai.pending_limit.is_none());
+        assert!(ai.paper.position.is_some(), "the limit filled");
     }
 
     #[test]
@@ -695,11 +845,11 @@ mod tests {
             running: true,
             auto_learn: true,
             tab: Tab::Learning,
-            bindings: {
-                let mut b = vec![false; MAX_CHARTS];
-                b[0] = true;
-                b
-            },
+            chart_slot: 0,
+            execution: ExecutionMode::BarClose,
+            limit_offset: default_limit_offset(),
+            limit_expiry: default_limit_expiry(),
+            pending_limit: None,
             decisions: VecDeque::new(),
             last_decision: None,
             last_bar: 0,

@@ -530,6 +530,9 @@ msgstr ""
 msgid "Asks added (+) or pulled (−) in the last {win}"
 msgstr ""
 
+msgid "At bar close"
+msgstr ""
+
 msgid "Attach files"
 msgstr ""
 
@@ -873,6 +876,9 @@ msgstr ""
 msgid "Cancel"
 msgstr ""
 
+msgid "Cancel after {0} bars"
+msgstr ""
+
 msgid "Cancel the working orders on this symbol"
 msgstr ""
 
@@ -1021,9 +1027,6 @@ msgstr ""
 msgid "Charts download their prices again when you open them. Older minute and hour bars may not come back: data sources only keep recent ones (Yahoo: about a week of 1-minute bars, 60 days of 15-minute). Muhurat and other special sessions recorded live won't come back either."
 msgstr ""
 
-msgid "Charts in the decision"
-msgstr ""
-
 msgid "Charts, scripts and backtests. All on your own machine."
 msgstr ""
 
@@ -1072,9 +1075,6 @@ msgid "Choose a scripts folder"
 msgstr ""
 
 msgid "Choose a snapshots folder"
-msgstr ""
-
-msgid "Choose at least one chart"
 msgstr ""
 
 msgid "Choose file"
@@ -1982,6 +1982,9 @@ msgstr ""
 msgid "Exchange"
 msgstr ""
 
+msgid "Execution"
+msgstr ""
+
 msgid "Exit {side}"
 msgstr ""
 
@@ -2489,9 +2492,6 @@ msgstr ""
 msgid "Indicators"
 msgstr ""
 
-msgid "Indicators on these charts feed the state; up to eight charts."
-msgstr ""
-
 msgid "Indicators, metrics and strategies (/)"
 msgstr ""
 
@@ -2726,6 +2726,24 @@ msgid "Like 15, 4h, D, W or 3M"
 msgstr ""
 
 msgid "Limit"
+msgstr ""
+
+msgid "Limit expired"
+msgstr ""
+
+msgid "Limit filled"
+msgstr ""
+
+msgid "Limit order"
+msgstr ""
+
+msgid "Limit order at {0}"
+msgstr ""
+
+msgid "Limit order waiting at {0}"
+msgstr ""
+
+msgid "Limit placed"
 msgstr ""
 
 msgid "Limit price"
@@ -3461,6 +3479,9 @@ msgstr ""
 msgid "News"
 msgstr ""
 
+msgid "Next chart"
+msgstr ""
+
 msgid "Next earnings {0}\nEstimate {1}"
 msgstr ""
 
@@ -3717,6 +3738,9 @@ msgstr ""
 msgid "Offset"
 msgstr ""
 
+msgid "Offset {0}% below a long / above a short"
+msgstr ""
+
 msgid "Ok"
 msgstr ""
 
@@ -3742,6 +3766,9 @@ msgid "Once per bar"
 msgstr ""
 
 msgid "Once per bar close"
+msgstr ""
+
+msgid "One chart per AI trader: its bars, its studies and its signals feed the state."
 msgstr ""
 
 msgid "Only once"
@@ -4158,6 +4185,9 @@ msgid "Press keys"
 msgstr ""
 
 msgid "Previous 7 days"
+msgstr ""
+
+msgid "Previous chart"
 msgstr ""
 
 msgid "Previous layout"
@@ -5551,6 +5581,9 @@ msgstr ""
 msgid "The chart reloads when you save there"
 msgstr ""
 
+msgid "The chart this AI trader watches and trades"
+msgstr ""
+
 msgid "The colour picker has a Custom tab: a spectrum, a hue bar, and hex and RGB."
 msgstr ""
 
@@ -5572,6 +5605,9 @@ msgid "The download came through damaged. Try again."
 msgstr ""
 
 msgid "The equity chart starts at the first trade"
+msgstr ""
+
+msgid "The equity curve starts with the first decision"
 msgstr ""
 
 msgid "The gateway URL should look like https://localhost:5000"

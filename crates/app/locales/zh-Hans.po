@@ -530,6 +530,9 @@ msgstr "卖盘"
 msgid "Asks added (+) or pulled (−) in the last {win}"
 msgstr "最近{win}内新增 (+) 或撤销 (−) 的卖单"
 
+msgid "At bar close"
+msgstr "收盘价成交"
+
 msgid "Attach files"
 msgstr "附加文件"
 
@@ -873,6 +876,9 @@ msgstr "加拿大国庆日"
 msgid "Cancel"
 msgstr "取消"
 
+msgid "Cancel after {0} bars"
+msgstr "{0} 根 K 线后取消"
+
 msgid "Cancel the working orders on this symbol"
 msgstr "撤销此品种的挂单"
 
@@ -1021,9 +1027,6 @@ msgstr "图表"
 msgid "Charts download their prices again when you open them. Older minute and hour bars may not come back: data sources only keep recent ones (Yahoo: about a week of 1-minute bars, 60 days of 15-minute). Muhurat and other special sessions recorded live won't come back either."
 msgstr "图表打开时会重新下载价格。较早的分钟和小时 K 线可能无法恢复：数据源只保留近期数据（Yahoo：1 分钟线约一周，15 分钟线 60 天）。实时记录的 Muhurat 等特别时段也无法恢复。"
 
-msgid "Charts in the decision"
-msgstr "参与决策的图表"
-
 msgid "Charts, scripts and backtests. All on your own machine."
 msgstr "图表、脚本和回测，全在你自己的电脑上。"
 
@@ -1073,9 +1076,6 @@ msgstr "选择脚本文件夹"
 
 msgid "Choose a snapshots folder"
 msgstr "选择快照文件夹"
-
-msgid "Choose at least one chart"
-msgstr "至少选择一个图表"
 
 msgid "Choose file"
 msgstr "选择文件"
@@ -1982,6 +1982,9 @@ msgstr "其余内容已导入，但这台电脑无法保存这些脚本：{0}。
 msgid "Exchange"
 msgstr "交易所"
 
+msgid "Execution"
+msgstr "下单方式"
+
 msgid "Exit {side}"
 msgstr "{side}出场"
 
@@ -2489,9 +2492,6 @@ msgstr "指标数值"
 msgid "Indicators"
 msgstr "指标"
 
-msgid "Indicators on these charts feed the state; up to eight charts."
-msgstr "这些图表上的指标构成状态输入；最多八个图表。"
-
 msgid "Indicators, metrics and strategies (/)"
 msgstr "指标、度量与策略 (/)"
 
@@ -2727,6 +2727,24 @@ msgstr "如 15、4h、D、W 或 3M"
 
 msgid "Limit"
 msgstr "限价"
+
+msgid "Limit expired"
+msgstr "限价单已过期"
+
+msgid "Limit filled"
+msgstr "限价单已成交"
+
+msgid "Limit order"
+msgstr "限价单"
+
+msgid "Limit order at {0}"
+msgstr "限价单 {0}"
+
+msgid "Limit order waiting at {0}"
+msgstr "限价单等待 {0}"
+
+msgid "Limit placed"
+msgstr "已挂限价单"
 
 msgid "Limit price"
 msgstr "限价"
@@ -3461,6 +3479,9 @@ msgstr "新建工作区"
 msgid "News"
 msgstr "新闻"
 
+msgid "Next chart"
+msgstr "下一张图表"
+
 msgid "Next earnings {0}\nEstimate {1}"
 msgstr "下次财报 {0}\n预期 {1}"
 
@@ -3717,6 +3738,9 @@ msgstr "关"
 msgid "Offset"
 msgstr "偏移"
 
+msgid "Offset {0}% below a long / above a short"
+msgstr "偏移 {0}%：多单在下方 / 空单在上方"
+
 msgid "Ok"
 msgstr "确定"
 
@@ -3743,6 +3767,9 @@ msgstr "每根 K 线一次"
 
 msgid "Once per bar close"
 msgstr "每根 K 线收盘一次"
+
+msgid "One chart per AI trader: its bars, its studies and its signals feed the state."
+msgstr "每个 AI 交易助手对应一张图表：它的 K 线、指标和信号构成状态。"
 
 msgid "Only once"
 msgstr "仅一次"
@@ -4159,6 +4186,9 @@ msgstr "请按键"
 
 msgid "Previous 7 days"
 msgstr "过去 7 天"
+
+msgid "Previous chart"
+msgstr "上一张图表"
 
 msgid "Previous layout"
 msgstr "上一个布局"
@@ -5551,6 +5581,9 @@ msgstr "多头或空头持仓工具栏上的计算器，按你选择的风险算
 msgid "The chart reloads when you save there"
 msgstr "在那里保存后图表会重新加载"
 
+msgid "The chart this AI trader watches and trades"
+msgstr "这个 AI 交易助手读取和交易的图表"
+
 msgid "The colour picker has a Custom tab: a spectrum, a hue bar, and hex and RGB."
 msgstr "取色器新增“自定义”标签：色谱、色相条、hex 和 RGB。"
 
@@ -5573,6 +5606,9 @@ msgstr "下载的文件已损坏。请重试。"
 
 msgid "The equity chart starts at the first trade"
 msgstr "资金曲线图从第一笔交易开始"
+
+msgid "The equity curve starts with the first decision"
+msgstr "权益曲线从第一次决策开始"
 
 msgid "The gateway URL should look like https://localhost:5000"
 msgstr "网关 URL 应类似 https://localhost:5000"

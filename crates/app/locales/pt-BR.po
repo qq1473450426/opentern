@@ -530,6 +530,9 @@ msgstr "Vendas"
 msgid "Asks added (+) or pulled (−) in the last {win}"
 msgstr "Ofertas de venda adicionadas (+) ou retiradas (−) nos últimos {win}"
 
+msgid "At bar close"
+msgstr ""
+
 msgid "Attach files"
 msgstr "Anexar arquivos"
 
@@ -873,6 +876,9 @@ msgstr "Dia do Canadá"
 msgid "Cancel"
 msgstr "Cancelar"
 
+msgid "Cancel after {0} bars"
+msgstr ""
+
 msgid "Cancel the working orders on this symbol"
 msgstr "Cancelar as ordens pendentes deste ativo"
 
@@ -1021,9 +1027,6 @@ msgstr ""
 msgid "Charts download their prices again when you open them. Older minute and hour bars may not come back: data sources only keep recent ones (Yahoo: about a week of 1-minute bars, 60 days of 15-minute). Muhurat and other special sessions recorded live won't come back either."
 msgstr "Os gráficos baixam os preços de novo ao abrir. Barras antigas de minutos e horas podem não voltar: as fontes só guardam as recentes (Yahoo: cerca de uma semana de barras de 1 minuto, 60 dias de 15 minutos). Sessões Muhurat e outras especiais gravadas ao vivo também não voltam."
 
-msgid "Charts in the decision"
-msgstr ""
-
 msgid "Charts, scripts and backtests. All on your own machine."
 msgstr "Gráficos, scripts e backtests. Tudo na sua própria máquina."
 
@@ -1073,9 +1076,6 @@ msgstr "Escolha uma pasta de scripts"
 
 msgid "Choose a snapshots folder"
 msgstr "Escolha uma pasta de capturas"
-
-msgid "Choose at least one chart"
-msgstr ""
 
 msgid "Choose file"
 msgstr "Escolher arquivo"
@@ -1982,6 +1982,9 @@ msgstr "Todo o resto foi importado, mas este computador não consegue salvar est
 msgid "Exchange"
 msgstr "Bolsa"
 
+msgid "Execution"
+msgstr ""
+
 msgid "Exit {side}"
 msgstr "Saída {side}"
 
@@ -2489,9 +2492,6 @@ msgstr "Valores dos indicadores"
 msgid "Indicators"
 msgstr "Indicadores"
 
-msgid "Indicators on these charts feed the state; up to eight charts."
-msgstr ""
-
 msgid "Indicators, metrics and strategies (/)"
 msgstr "Indicadores, métricas e estratégias (/)"
 
@@ -2727,6 +2727,24 @@ msgstr "Como 15, 4h, D, W ou 3M"
 
 msgid "Limit"
 msgstr "Limite"
+
+msgid "Limit expired"
+msgstr ""
+
+msgid "Limit filled"
+msgstr ""
+
+msgid "Limit order"
+msgstr ""
+
+msgid "Limit order at {0}"
+msgstr ""
+
+msgid "Limit order waiting at {0}"
+msgstr ""
+
+msgid "Limit placed"
+msgstr ""
 
 msgid "Limit price"
 msgstr "Preço limite"
@@ -3461,6 +3479,9 @@ msgstr "Novo espaço"
 msgid "News"
 msgstr "Notícias"
 
+msgid "Next chart"
+msgstr ""
+
 msgid "Next earnings {0}\nEstimate {1}"
 msgstr "Próximos resultados {0}\nEstimativa {1}"
 
@@ -3717,6 +3738,9 @@ msgstr "Não"
 msgid "Offset"
 msgstr "Deslocamento"
 
+msgid "Offset {0}% below a long / above a short"
+msgstr ""
+
 msgid "Ok"
 msgstr "OK"
 
@@ -3743,6 +3767,9 @@ msgstr "Uma vez por barra"
 
 msgid "Once per bar close"
 msgstr "Uma vez no fechamento da barra"
+
+msgid "One chart per AI trader: its bars, its studies and its signals feed the state."
+msgstr ""
 
 msgid "Only once"
 msgstr "Só uma vez"
@@ -4159,6 +4186,9 @@ msgstr "Pressione as teclas"
 
 msgid "Previous 7 days"
 msgstr "Últimos 7 dias"
+
+msgid "Previous chart"
+msgstr ""
 
 msgid "Previous layout"
 msgstr "Layout anterior"
@@ -5551,6 +5581,9 @@ msgstr "A calculadora na barra de uma posição comprada ou vendida calcula quan
 msgid "The chart reloads when you save there"
 msgstr "O gráfico recarrega quando você salva lá"
 
+msgid "The chart this AI trader watches and trades"
+msgstr ""
+
 msgid "The colour picker has a Custom tab: a spectrum, a hue bar, and hex and RGB."
 msgstr "O seletor de cores tem uma aba Personalizado: um espectro, uma barra de matiz, e hex e RGB."
 
@@ -5573,6 +5606,9 @@ msgstr "O download chegou danificado. Tente de novo."
 
 msgid "The equity chart starts at the first trade"
 msgstr "O gráfico de patrimônio começa no primeiro trade"
+
+msgid "The equity curve starts with the first decision"
+msgstr ""
 
 msgid "The gateway URL should look like https://localhost:5000"
 msgstr "A URL do gateway deve ser como https://localhost:5000"

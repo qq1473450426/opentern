@@ -45,6 +45,26 @@ impl App {
                 }
             });
         });
+        ui.add_space(4.0);
+        ui.horizontal(|ui| {
+            if labels.len() > 1
+                && widgets::tool_button(ui, t, ph::CARET_LEFT, tr("Previous chart"), false, 22.0).clicked()
+            {
+                ai.chart_slot = (ai.chart_slot + labels.len() - 1) % labels.len();
+                ai.last_bar = 0;
+                ai.last_seen = 0;
+                ai.dirty = true;
+            }
+            let name = labels.get(ai.chart_slot).cloned().unwrap_or_default();
+            ui.label(RichText::new(name).font(theme::regular(12.0)).color(t.text2));
+            if labels.len() > 1 && widgets::tool_button(ui, t, ph::CARET_RIGHT, tr("Next chart"), false, 22.0).clicked()
+            {
+                ai.chart_slot = (ai.chart_slot + 1) % labels.len();
+                ai.last_bar = 0;
+                ai.last_seen = 0;
+                ai.dirty = true;
+            }
+        });
         ui.add_space(6.0);
         ui.horizontal_wrapped(|ui| {
             for tab in Tab::ALL {
@@ -95,6 +115,59 @@ fn side_text(ai: &AiTrader, t: &Theme) -> (String, egui::Color32, &'static str) 
     }
 }
 
+/// The account's equity after each decision, with the initial balance as a
+/// baseline. Small, plain, no axes: the shape is what matters.
+fn equity_curve(ui: &mut Ui, t: &Theme, ai: &AiTrader) {
+    let (rect, _) = ui.allocate_exact_size(egui::vec2(ui.available_width(), 90.0), egui::Sense::hover());
+    ui.painter().rect_filled(rect, 6.0, t.card);
+    let vals = &ai.equity_curve;
+    if vals.len() < 2 {
+        ui.painter().text(
+            rect.center(),
+            egui::Align2::CENTER_CENTER,
+            tr("The equity curve starts with the first decision"),
+            theme::regular(11.0),
+            t.text3,
+        );
+        return;
+    }
+    let initial = ai.paper_cfg.initial_balance as f32;
+    let mut lo = vals.iter().copied().fold(f32::INFINITY, f32::min).min(initial);
+    let mut hi = vals.iter().copied().fold(f32::NEG_INFINITY, f32::max).max(initial);
+    if hi - lo < 1e-6 {
+        lo -= 1.0;
+        hi += 1.0;
+    }
+    let pad = (hi - lo) * 0.08;
+    let (lo, hi) = (lo - pad, hi + pad);
+    let r = rect.shrink2(egui::vec2(6.0, 8.0));
+    let x = |i: usize| r.left() + r.width() * i as f32 / (vals.len() - 1).max(1) as f32;
+    let y = |v: f32| r.bottom() - r.height() * ((v - lo) / (hi - lo)).clamp(0.0, 1.0);
+    let base = y(initial);
+    let dash = egui::Stroke::new(1.0, t.text3.gamma_multiply(0.6));
+    let mut px = r.left();
+    while px < r.right() {
+        ui.painter().line_segment(
+            [egui::pos2(px, base), egui::pos2((px + 5.0).min(r.right()), base)],
+            dash,
+        );
+        px += 10.0;
+    }
+    let points: Vec<egui::Pos2> = vals.iter().enumerate().map(|(i, v)| egui::pos2(x(i), y(*v))).collect();
+    ui.painter()
+        .add(egui::Shape::line(points, egui::Stroke::new(1.5, t.accent)));
+    let last = *vals.last().unwrap();
+    let pnl = last - initial;
+    let color = if pnl >= 0.0 { t.pos } else { t.neg };
+    ui.painter().text(
+        egui::pos2(r.right(), r.top() + 8.0),
+        egui::Align2::RIGHT_TOP,
+        format!("{:+.2}", pnl),
+        theme::semibold(12.0),
+        color,
+    );
+}
+
 fn overview(ui: &mut Ui, t: &Theme, ai: &AiTrader) {
     let equity = ai.paper.balance;
     let pnl = equity - ai.paper_cfg.initial_balance;
@@ -139,6 +212,16 @@ fn overview(ui: &mut Ui, t: &Theme, ai: &AiTrader) {
         .font(theme::regular(12.0))
         .color(t.text2),
     );
+    ui.add_space(8.0);
+    if let Some(p) = &ai.pending_limit {
+        ui.label(
+            RichText::new(trf!("Limit order at {:.2}", p.price))
+                .font(theme::regular(12.0))
+                .color(t.text2),
+        );
+    }
+    ui.add_space(8.0);
+    equity_curve(ui, t, ai);
     if !ai.status.is_empty() {
         ui.add_space(8.0);
         ui.label(RichText::new(&ai.status).font(theme::regular(12.0)).color(t.text3));
@@ -154,6 +237,13 @@ fn decision(ui: &mut Ui, t: &Theme, ai: &AiTrader) {
                 ui.label(RichText::new(icon).color(color));
                 ui.label(RichText::new(side).font(theme::semibold(20.0)).color(color));
             });
+            if let Some(p) = &ai.pending_limit {
+                ui.label(
+                    RichText::new(trf!("Limit order waiting at {:.2}", p.price))
+                        .font(theme::regular(12.0))
+                        .color(t.text2),
+                );
+            }
             ui.add_space(8.0);
             let bars = [
                 (tr("Direction"), d.action[0]),
@@ -209,32 +299,25 @@ fn decision(ui: &mut Ui, t: &Theme, ai: &AiTrader) {
 
 fn charts(ui: &mut Ui, t: &Theme, ai: &mut AiTrader, labels: &[String]) {
     ui.label(
-        RichText::new(tr("Charts in the decision"))
+        RichText::new(tr("The chart this AI trader watches and trades"))
             .font(theme::medium(12.0))
             .color(t.text3),
     );
-    for (i, label) in labels.iter().enumerate().take(super::MAX_CHARTS) {
-        ui.horizontal(|ui| {
-            let mut on = ai.bindings.get(i).copied().unwrap_or(false);
-            if widgets::checkbox(ui, &mut on, label.as_str()).changed() {
-                if ai.bindings.len() <= i {
-                    ai.bindings.resize(i + 1, false);
-                }
-                ai.bindings[i] = on;
-                ai.dirty = true;
-            }
-            if on {
-                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    ui.label(RichText::new(tr("Active")).font(theme::regular(11.0)).color(t.accent));
-                });
-            }
-        });
+    for (i, label) in labels.iter().enumerate() {
+        if widgets::option(ui, ai.chart_slot == i, label.as_str()).clicked() {
+            ai.chart_slot = i;
+            ai.last_bar = 0;
+            ai.last_seen = 0;
+            ai.dirty = true;
+        }
     }
     ui.add_space(8.0);
     ui.label(
-        RichText::new(tr("Indicators on these charts feed the state; up to eight charts."))
-            .font(theme::regular(11.0))
-            .color(t.text3),
+        RichText::new(tr(
+            "One chart per AI trader: its bars, its studies and its signals feed the state.",
+        ))
+        .font(theme::regular(11.0))
+        .color(t.text3),
     );
 }
 
@@ -390,4 +473,38 @@ fn settings(ui: &mut Ui, t: &Theme, ai: &mut AiTrader) {
             .font(theme::regular(11.0))
             .color(t.text3),
     );
+    ui.add_space(10.0);
+    ui.label(RichText::new(tr("Execution")).font(theme::medium(12.0)).color(t.text3));
+    ui.horizontal(|ui| {
+        if widgets::option(ui, ai.execution == super::ExecutionMode::BarClose, tr("At bar close")).clicked() {
+            ai.execution = super::ExecutionMode::BarClose;
+            ai.dirty = true;
+        }
+        if widgets::option(ui, ai.execution == super::ExecutionMode::Limit, tr("Limit order")).clicked() {
+            ai.execution = super::ExecutionMode::Limit;
+            ai.dirty = true;
+        }
+    });
+    if ai.execution == super::ExecutionMode::Limit {
+        let mut offset = ai.limit_offset as f64 * 100.0;
+        if widgets::number(ui, egui::Id::new("ai-limit-offset"), &mut offset, 0.05, 0.02, 2.0, 2) {
+            ai.limit_offset = (offset / 100.0) as f32;
+            ai.dirty = true;
+        }
+        ui.label(
+            RichText::new(trf!("Offset {}% below a long / above a short", offset))
+                .font(theme::regular(11.0))
+                .color(t.text3),
+        );
+        let mut expiry = ai.limit_expiry as f64;
+        if widgets::number(ui, egui::Id::new("ai-limit-expiry"), &mut expiry, 1.0, 1.0, 20.0, 0) {
+            ai.limit_expiry = expiry as u32;
+            ai.dirty = true;
+        }
+        ui.label(
+            RichText::new(trf!("Cancel after {} bars", expiry))
+                .font(theme::regular(11.0))
+                .color(t.text3),
+        );
+    }
 }
