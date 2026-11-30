@@ -1128,6 +1128,9 @@ msgstr ""
 msgid "Clear price cache"
 msgstr ""
 
+msgid "Clear replay"
+msgstr ""
+
 msgid "Clear saved logos"
 msgstr ""
 
@@ -1315,6 +1318,9 @@ msgstr ""
 
 #, message
 msgid "Couldn't delete it: {e}"
+msgstr ""
+
+msgid "Couldn't export experience: {e}"
 msgstr ""
 
 msgid "Couldn't export."
@@ -2003,7 +2009,13 @@ msgstr ""
 msgid "Export and import"
 msgstr ""
 
+msgid "Export experience"
+msgstr ""
+
 msgid "Export: save the list of trades as a CSV file"
+msgstr ""
+
+msgid "Exported {0} experiences"
 msgstr ""
 
 msgid "Exported {when} · Opentern {0}"
@@ -2782,6 +2794,9 @@ msgstr ""
 msgid "Live"
 msgstr ""
 
+msgid "Live loss {0} · candidate {1}"
+msgstr ""
+
 msgid "Ln {line}, Col {col}      Spaces: {0}      UTF-8      {1}"
 msgstr ""
 
@@ -3210,6 +3225,9 @@ msgid "Model"
 msgstr ""
 
 msgid "Model saved"
+msgstr ""
+
+msgid "Model {0} accepted"
 msgstr ""
 
 msgid "Momentum"
@@ -4505,6 +4523,9 @@ msgstr ""
 msgid "Replay buffer"
 msgstr ""
 
+msgid "Replay cleared"
+msgstr ""
+
 #, message
 msgid "Replay: {a}"
 msgstr ""
@@ -5782,6 +5803,12 @@ msgid "Trailing stop"
 msgstr ""
 
 msgid "Trailing twelve months. For the index: weighted by revenue"
+msgstr ""
+
+msgid "Training runs a batch after each closed bar, in the background; a candidate replaces the model only when its validation loss is lower."
+msgstr ""
+
+msgid "Training…"
 msgstr ""
 
 msgid "Trend"

@@ -1128,6 +1128,9 @@ msgstr "清除历史"
 msgid "Clear price cache"
 msgstr "清除价格缓存"
 
+msgid "Clear replay"
+msgstr "清空回放"
+
 msgid "Clear saved logos"
 msgstr "清除已保存的图标"
 
@@ -1316,6 +1319,9 @@ msgstr "无法复制：{e}"
 #, message
 msgid "Couldn't delete it: {e}"
 msgstr "无法删除：{e}"
+
+msgid "Couldn't export experience: {e}"
+msgstr "无法导出经验：{e}"
 
 msgid "Couldn't export."
 msgstr "无法导出。"
@@ -2003,8 +2009,14 @@ msgstr "导出"
 msgid "Export and import"
 msgstr "导出与导入"
 
+msgid "Export experience"
+msgstr "导出经验"
+
 msgid "Export: save the list of trades as a CSV file"
 msgstr "导出：将交易列表保存为 CSV 文件"
+
+msgid "Exported {0} experiences"
+msgstr "已导出 {0} 条经验"
 
 msgid "Exported {when} · Opentern {0}"
 msgstr "导出于 {when} · Opentern {0}"
@@ -2782,6 +2794,9 @@ msgstr "已列出你的脚本"
 msgid "Live"
 msgstr "实时"
 
+msgid "Live loss {0} · candidate {1}"
+msgstr "当前损失 {0} · 备选 {1}"
+
 msgid "Ln {line}, Col {col}      Spaces: {0}      UTF-8      {1}"
 msgstr "第 {line} 行，第 {col} 列      空格：{0}      UTF-8      {1}"
 
@@ -3211,6 +3226,9 @@ msgstr "模型"
 
 msgid "Model saved"
 msgstr "模型已保存"
+
+msgid "Model {0} accepted"
+msgstr "模型 {0} 已更新"
 
 msgid "Momentum"
 msgstr "动量"
@@ -4505,6 +4523,9 @@ msgstr "回放"
 msgid "Replay buffer"
 msgstr "经验回放缓存"
 
+msgid "Replay cleared"
+msgstr "回放已清空"
+
 #, message
 msgid "Replay: {a}"
 msgstr "回放：{a}"
@@ -5783,6 +5804,12 @@ msgstr "跟踪止损"
 
 msgid "Trailing twelve months. For the index: weighted by revenue"
 msgstr "过去十二个月。指数：按营收加权"
+
+msgid "Training runs a batch after each closed bar, in the background; a candidate replaces the model only when its validation loss is lower."
+msgstr "每根收盘 K 线后自动运行一次；备选模型验证损失更低时才替换当前模型。"
+
+msgid "Training…"
+msgstr "运行中…"
 
 msgid "Trend"
 msgstr "趋势"

@@ -1128,6 +1128,9 @@ msgstr "Rensa historik"
 msgid "Clear price cache"
 msgstr "Töm priscachen"
 
+msgid "Clear replay"
+msgstr ""
+
 msgid "Clear saved logos"
 msgstr "Rensa sparade logotyper"
 
@@ -1316,6 +1319,9 @@ msgstr "Det gick inte att kopiera: {e}"
 #, message
 msgid "Couldn't delete it: {e}"
 msgstr "Det gick inte att ta bort: {e}"
+
+msgid "Couldn't export experience: {e}"
+msgstr ""
 
 msgid "Couldn't export."
 msgstr "Det gick inte att exportera."
@@ -2003,8 +2009,14 @@ msgstr "Exportera"
 msgid "Export and import"
 msgstr "Exportera och importera"
 
+msgid "Export experience"
+msgstr ""
+
 msgid "Export: save the list of trades as a CSV file"
 msgstr "Exportera: spara affärslistan som CSV-fil"
+
+msgid "Exported {0} experiences"
+msgstr ""
 
 msgid "Exported {when} · Opentern {0}"
 msgstr "Exporterad {when} · Opentern {0}"
@@ -2782,6 +2794,9 @@ msgstr "Listade dina skript"
 msgid "Live"
 msgstr "Live"
 
+msgid "Live loss {0} · candidate {1}"
+msgstr ""
+
 msgid "Ln {line}, Col {col}      Spaces: {0}      UTF-8      {1}"
 msgstr "Rad {line}, kol {col}      Blanksteg: {0}      UTF-8      {1}"
 
@@ -3210,6 +3225,9 @@ msgid "Model"
 msgstr "Modell"
 
 msgid "Model saved"
+msgstr ""
+
+msgid "Model {0} accepted"
 msgstr ""
 
 msgid "Momentum"
@@ -4505,6 +4523,9 @@ msgstr "Repris"
 msgid "Replay buffer"
 msgstr ""
 
+msgid "Replay cleared"
+msgstr ""
+
 #, message
 msgid "Replay: {a}"
 msgstr "Repris: {a}"
@@ -5783,6 +5804,12 @@ msgstr "Släpande stopp"
 
 msgid "Trailing twelve months. For the index: weighted by revenue"
 msgstr "Senaste tolv månaderna. För indexet: viktat efter omsättning"
+
+msgid "Training runs a batch after each closed bar, in the background; a candidate replaces the model only when its validation loss is lower."
+msgstr ""
+
+msgid "Training…"
+msgstr ""
 
 msgid "Trend"
 msgstr "Trend"

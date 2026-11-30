@@ -1128,6 +1128,9 @@ msgstr "Verlauf löschen"
 msgid "Clear price cache"
 msgstr "Kurs-Cache leeren"
 
+msgid "Clear replay"
+msgstr ""
+
 msgid "Clear saved logos"
 msgstr "Gespeicherte Logos löschen"
 
@@ -1316,6 +1319,9 @@ msgstr "Kopieren nicht möglich: {e}"
 #, message
 msgid "Couldn't delete it: {e}"
 msgstr "Löschen nicht möglich: {e}"
+
+msgid "Couldn't export experience: {e}"
+msgstr ""
 
 msgid "Couldn't export."
 msgstr "Export nicht möglich."
@@ -2003,8 +2009,14 @@ msgstr "Exportieren"
 msgid "Export and import"
 msgstr "Export und Import"
 
+msgid "Export experience"
+msgstr ""
+
 msgid "Export: save the list of trades as a CSV file"
 msgstr "Export: Liste der Trades als CSV-Datei speichern"
+
+msgid "Exported {0} experiences"
+msgstr ""
 
 msgid "Exported {when} · Opentern {0}"
 msgstr "Exportiert {when} · Opentern {0}"
@@ -2782,6 +2794,9 @@ msgstr "Deine Skripte aufgelistet"
 msgid "Live"
 msgstr "Live"
 
+msgid "Live loss {0} · candidate {1}"
+msgstr ""
+
 msgid "Ln {line}, Col {col}      Spaces: {0}      UTF-8      {1}"
 msgstr "Z. {line}, Sp. {col}      Leerzeichen: {0}      UTF-8      {1}"
 
@@ -3210,6 +3225,9 @@ msgid "Model"
 msgstr "Modell"
 
 msgid "Model saved"
+msgstr ""
+
+msgid "Model {0} accepted"
 msgstr ""
 
 msgid "Momentum"
@@ -4505,6 +4523,9 @@ msgstr "Replay"
 msgid "Replay buffer"
 msgstr ""
 
+msgid "Replay cleared"
+msgstr ""
+
 #, message
 msgid "Replay: {a}"
 msgstr "Replay: {a}"
@@ -5783,6 +5804,12 @@ msgstr "Trailing-Stop"
 
 msgid "Trailing twelve months. For the index: weighted by revenue"
 msgstr "Letzte zwölf Monate. Für den Index: nach Umsatz gewichtet"
+
+msgid "Training runs a batch after each closed bar, in the background; a candidate replaces the model only when its validation loss is lower."
+msgstr ""
+
+msgid "Training…"
+msgstr ""
 
 msgid "Trend"
 msgstr "Trend"

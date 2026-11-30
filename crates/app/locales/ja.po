@@ -1128,6 +1128,9 @@ msgstr "履歴を消去"
 msgid "Clear price cache"
 msgstr "価格キャッシュを消去"
 
+msgid "Clear replay"
+msgstr ""
+
 msgid "Clear saved logos"
 msgstr "保存済みロゴを消去"
 
@@ -1316,6 +1319,9 @@ msgstr "コピーできません: {e}"
 #, message
 msgid "Couldn't delete it: {e}"
 msgstr "削除できません: {e}"
+
+msgid "Couldn't export experience: {e}"
+msgstr ""
 
 msgid "Couldn't export."
 msgstr "エクスポートできません。"
@@ -2003,8 +2009,14 @@ msgstr "エクスポート"
 msgid "Export and import"
 msgstr "エクスポートとインポート"
 
+msgid "Export experience"
+msgstr ""
+
 msgid "Export: save the list of trades as a CSV file"
 msgstr "エクスポート: トレード一覧をCSVで保存"
+
+msgid "Exported {0} experiences"
+msgstr ""
 
 msgid "Exported {when} · Opentern {0}"
 msgstr "{when} エクスポート · Opentern {0}"
@@ -2782,6 +2794,9 @@ msgstr "スクリプトを一覧表示しました"
 msgid "Live"
 msgstr "ライブ"
 
+msgid "Live loss {0} · candidate {1}"
+msgstr ""
+
 msgid "Ln {line}, Col {col}      Spaces: {0}      UTF-8      {1}"
 msgstr "{line}行、{col}列      スペース: {0}      UTF-8      {1}"
 
@@ -3210,6 +3225,9 @@ msgid "Model"
 msgstr "モデル"
 
 msgid "Model saved"
+msgstr ""
+
+msgid "Model {0} accepted"
 msgstr ""
 
 msgid "Momentum"
@@ -4505,6 +4523,9 @@ msgstr "リプレイ"
 msgid "Replay buffer"
 msgstr ""
 
+msgid "Replay cleared"
+msgstr ""
+
 #, message
 msgid "Replay: {a}"
 msgstr "リプレイ: {a}"
@@ -5783,6 +5804,12 @@ msgstr "トレーリングストップ"
 
 msgid "Trailing twelve months. For the index: weighted by revenue"
 msgstr "直近12か月。指数では売上高で加重"
+
+msgid "Training runs a batch after each closed bar, in the background; a candidate replaces the model only when its validation loss is lower."
+msgstr ""
+
+msgid "Training…"
+msgstr ""
 
 msgid "Trend"
 msgstr "トレンド"

@@ -15,12 +15,15 @@ use opentern_ai::learning::Learner;
 use opentern_ai::paper::{PaperAccount, PaperConfig};
 use opentern_ai::reward::{RewardConfig, StepOutcome, reward};
 use opentern_ai::risk::{RiskAccount, RiskGuard, RiskLimits};
-use opentern_ai::sac::Transition;
+use opentern_ai::sac::{Agent, Transition};
+
 use opentern_ai::snapshot::{ChartSnapshot, IndicatorSnapshot, PlotSnapshot};
 use opentern_ai::state::{BehaviorView, MAX_CHARTS, StateBuilder};
 use serde::{Deserialize, Serialize};
+use trainer::Trainer;
 
 mod panel;
+mod trainer;
 
 const KEY: &str = "ai_trader";
 
@@ -55,6 +58,13 @@ struct SavedState {
     bindings: Vec<bool>,
     auto_learn: bool,
     tab: Tab,
+    /// Bumped when a validated candidate replaces the live model.
+    #[serde(default = "one")]
+    model_version: u32,
+}
+
+fn one() -> u32 {
+    1
 }
 
 impl Default for SavedState {
@@ -71,6 +81,7 @@ impl Default for SavedState {
             },
             auto_learn: true,
             tab: Tab::Overview,
+            model_version: 1,
         }
     }
 }
@@ -110,6 +121,20 @@ pub struct AiTrader {
     pub model_path: PathBuf,
     pub last_stats: Option<opentern_ai::sac::UpdateStats>,
     pub equity_curve: Vec<f32>,
+    /// Validated model version (1 = the first model).
+    pub model_version: u32,
+    /// The candidate trainer, started on the first training round.
+    pub trainer: Option<Trainer>,
+    /// A batch is with the trainer; wait for its report.
+    pub training: bool,
+    /// The held-out transitions last sent with a training batch.
+    pending_validation: Vec<Transition>,
+    /// Every tenth transition is held out here for validation.
+    validation: VecDeque<Transition>,
+    seen_transitions: u64,
+    rejections: u32,
+    pub live_loss: f32,
+    pub candidate_loss: f32,
 }
 
 impl AiTrader {
@@ -146,6 +171,15 @@ impl AiTrader {
             model_path,
             last_stats: None,
             equity_curve: Vec::new(),
+            model_version: saved.model_version.max(1),
+            trainer: None,
+            training: false,
+            pending_validation: Vec::new(),
+            validation: VecDeque::new(),
+            seen_transitions: 0,
+            rejections: 0,
+            live_loss: f32::NAN,
+            candidate_loss: f32::NAN,
         }
     }
 
@@ -158,6 +192,7 @@ impl AiTrader {
             bindings: self.bindings.clone(),
             auto_learn: self.auto_learn,
             tab: self.tab,
+            model_version: self.model_version,
         };
         match serde_json::to_string(&saved) {
             Ok(json) => {
@@ -176,6 +211,105 @@ impl AiTrader {
         }
     }
 
+    /// Queue one background update when there is a batch and a validation
+    /// set. Never blocks the frame: the trainer reports back later.
+    fn request_training(&mut self) {
+        if !self.auto_learn || self.training {
+            return;
+        }
+        if self.learner.replay.len() < self.cfg.batch_size || self.validation.len() < 8 {
+            return;
+        }
+        let batch = self.learner.replay.sample(self.cfg.batch_size);
+        let validation: Vec<Transition> = self.validation.iter().rev().take(32).rev().cloned().collect();
+        self.pending_validation = validation.clone();
+        if self.trainer.is_none() {
+            let cfg = self.cfg.clone();
+            let live = self.learner.agent.to_bytes();
+            self.trainer = Some(Trainer::spawn(&cfg, &live));
+        }
+        if let Some(trainer) = self.trainer.as_mut()
+            && trainer.train(batch, validation)
+        {
+            self.training = true;
+        }
+    }
+
+    /// Collect a finished candidate update and decide whether it replaces the
+    /// live model. Called every frame; the model update itself is not a frame
+    /// cost.
+    pub fn poll_training(&mut self) {
+        let report = {
+            let Some(trainer) = self.trainer.as_mut() else {
+                return;
+            };
+            let Some(report) = trainer.poll() else {
+                return;
+            };
+            report
+        };
+        self.training = false;
+        self.candidate_loss = report.candidate_loss;
+        self.live_loss = self.learner.agent.td_loss(&self.pending_validation);
+        self.last_stats = Some(report.stats);
+        let better = report.candidate_loss.is_finite()
+            && self.live_loss.is_finite()
+            && report.candidate_loss < self.live_loss * 0.98;
+        if better {
+            if let Some(agent) = Agent::from_bytes(self.cfg.clone(), &report.weights) {
+                self.learner.agent = agent;
+                self.model_version += 1;
+                self.rejections = 0;
+                self.dirty = true;
+                self.save_model();
+                self.status = crate::i18n::trf!("Model {} accepted", self.model_version);
+            }
+        } else {
+            self.rejections += 1;
+            // A candidate that keeps losing never drifts too far from the model
+            // that actually trades.
+            if self.rejections >= 20 {
+                let live = self.learner.agent.to_bytes();
+                if let Some(trainer) = self.trainer.as_mut() {
+                    trainer.adopt(live);
+                }
+                self.rejections = 0;
+            }
+        }
+    }
+
+    /// Write every training experience as JSON lines under the workspace's ai
+    /// folder. The app never uploads it.
+    pub fn export_experience(&self) -> std::io::Result<usize> {
+        let dir = self.model_path.parent().unwrap_or_else(|| std::path::Path::new("."));
+        std::fs::create_dir_all(dir)?;
+        let path = dir.join("experience.jsonl");
+        let mut out = String::new();
+        let mut n = 0;
+        for t in self.learner.replay.iter() {
+            out.push_str(&format!(
+                "{{\"state\":{},\"action\":{},\"reward\":{},\"next_state\":{},\"done\":{}}}\n",
+                json_vec(&t.state),
+                json_vec(&t.action),
+                t.reward,
+                json_vec(&t.next_state),
+                t.done
+            ));
+            n += 1;
+        }
+        std::fs::write(path, out)?;
+        Ok(n)
+    }
+
+    pub fn clear_replay(&mut self) {
+        self.learner.replay.clear();
+        self.validation.clear();
+        self.pending_validation.clear();
+        self.seen_transitions = 0;
+        self.rejections = 0;
+        self.status = crate::i18n::tr("Replay cleared").to_string();
+    }
+
     pub fn reset_account(&mut self) {
         self.paper = PaperAccount::new(self.paper_cfg.clone());
         self.decisions.clear();
@@ -183,6 +317,10 @@ impl AiTrader {
         self.equity_curve.clear();
         self.last_bar = 0;
         self.last_seen = 0;
+        self.validation.clear();
+        self.pending_validation.clear();
+        self.seen_transitions = 0;
+        self.rejections = 0;
         self.status = crate::i18n::tr("Account reset").to_string();
         self.dirty = true;
     }
@@ -288,19 +426,25 @@ impl AiTrader {
             },
             &self.reward_cfg,
         );
-        self.learner.observe(Transition {
+        let transition = Transition {
             state,
             action: action_vec.clone(),
             reward,
             next_state,
             done: false,
-        });
-        if self.auto_learn
-            && self.learner.ready()
-            && let Some(stats) = self.learner.train_once()
-        {
-            self.last_stats = Some(stats);
+        };
+        // Every tenth experience is held out of training, for the validation
+        // that decides whether a candidate may replace the live model.
+        self.seen_transitions += 1;
+        if self.seen_transitions.is_multiple_of(10) {
+            self.validation.push_back(transition);
+            while self.validation.len() > 256 {
+                self.validation.pop_front();
+            }
+        } else {
+            self.learner.observe(transition);
         }
+        self.request_training();
         let view = DecisionView {
             time: primary.timestamp,
             side: approved.map(|a| a.side),
@@ -337,6 +481,11 @@ impl AiTrader {
         }
         let _ = liquidated;
     }
+}
+
+fn json_vec(v: &[f32]) -> String {
+    let body: Vec<String> = v.iter().map(|x| format!("{x}")).collect();
+    format!("[{}]", body.join(","))
 }
 
 /// What the app hands the agent for one chart: recent bars and each visible
@@ -398,6 +547,7 @@ impl crate::app::App {
     /// Called once a frame by the app: collects the charts' snapshots and lets
     /// the agent make one decision per new closed bar.
     pub(crate) fn poll_ai(&mut self) {
+        self.ai.poll_training();
         if !self.ai.running {
             return;
         }
@@ -500,6 +650,15 @@ mod tests {
             model_path: std::env::temp_dir().join("opentern-ai-app-test.bin"),
             last_stats: None,
             equity_curve: Vec::new(),
+            model_version: 1,
+            trainer: None,
+            training: false,
+            pending_validation: Vec::new(),
+            validation: VecDeque::new(),
+            seen_transitions: 0,
+            rejections: 0,
+            live_loss: f32::NAN,
+            candidate_loss: f32::NAN,
         };
         let c = chart_with_bars();
         let s = snapshot(&c);
@@ -516,6 +675,81 @@ mod tests {
         let s2 = snapshot(&c2);
         ai.step(std::slice::from_ref(&s2));
         assert_eq!(ai.learner.replay.len(), n + 1);
+    }
+
+    #[test]
+    fn a_training_round_reports_back_without_blocking() {
+        let cfg = Config {
+            hidden: 16,
+            batch_size: 8,
+            buffer_capacity: 64,
+            ..Config::default()
+        };
+        let mut ai = AiTrader {
+            cfg: cfg.clone(),
+            limits: RiskLimits::default(),
+            paper_cfg: PaperConfig::default(),
+            reward_cfg: RewardConfig::default(),
+            learner: Learner::new(cfg.clone()),
+            paper: PaperAccount::new(PaperConfig::default()),
+            running: true,
+            auto_learn: true,
+            tab: Tab::Learning,
+            bindings: {
+                let mut b = vec![false; MAX_CHARTS];
+                b[0] = true;
+                b
+            },
+            decisions: VecDeque::new(),
+            last_decision: None,
+            last_bar: 0,
+            last_seen: 0,
+            status: String::new(),
+            dirty: false,
+            model_path: std::env::temp_dir().join("opentern-ai-trainer-test.bin"),
+            last_stats: None,
+            equity_curve: Vec::new(),
+            model_version: 1,
+            trainer: None,
+            training: false,
+            pending_validation: Vec::new(),
+            validation: VecDeque::new(),
+            seen_transitions: 0,
+            rejections: 0,
+            live_loss: f32::NAN,
+            candidate_loss: f32::NAN,
+        };
+        let state = vec![0.1; 246];
+        for i in 0..cfg.batch_size * 2 {
+            ai.learner.observe(Transition {
+                state: state.clone(),
+                action: vec![0.1, 0.2, 0.0, 0.0, 0.0],
+                reward: if i % 2 == 0 { 0.1 } else { -0.05 },
+                next_state: state.clone(),
+                done: false,
+            });
+        }
+        for _ in 0..8 {
+            ai.validation.push_back(Transition {
+                state: state.clone(),
+                action: vec![0.1, 0.2, 0.0, 0.0, 0.0],
+                reward: 0.05,
+                next_state: state.clone(),
+                done: true,
+            });
+        }
+        ai.request_training();
+        assert!(ai.training, "a round is with the trainer");
+        for _ in 0..500 {
+            ai.poll_training();
+            if !ai.training {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        assert!(!ai.training, "the round came back");
+        assert!(ai.last_stats.is_some());
+        assert!(ai.live_loss.is_finite());
     }
 
     #[test]

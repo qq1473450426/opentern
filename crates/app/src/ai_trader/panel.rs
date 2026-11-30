@@ -268,14 +268,32 @@ fn trades(ui: &mut Ui, t: &Theme, ai: &AiTrader) {
 }
 
 fn learning(ui: &mut Ui, t: &Theme, ai: &mut AiTrader) {
-    stat(
-        ui,
-        t,
-        tr("Replay buffer"),
-        format!("{} / {}", ai.learner.replay.len(), ai.learner.replay.capacity()),
-    );
-    stat(ui, t, tr("Updates"), format!("{}", ai.learner.updates));
+    ui.horizontal(|ui| {
+        stat(
+            ui,
+            t,
+            tr("Replay buffer"),
+            format!("{} / {}", ai.learner.replay.len(), ai.learner.replay.capacity()),
+        );
+        ui.add_space(12.0);
+        stat(ui, t, tr("Model"), format!("v{}", ai.model_version));
+    });
+    let updates = ai.trainer.as_ref().map_or(0, |t| t.updates);
+    stat(ui, t, tr("Updates"), format!("{updates}"));
     stat(ui, t, tr("Entropy alpha"), format!("{:.3}", ai.learner.agent.alpha()));
+    if ai.live_loss.is_finite() || ai.candidate_loss.is_finite() {
+        let live = if ai.live_loss.is_finite() { ai.live_loss } else { 0.0 };
+        let cand = if ai.candidate_loss.is_finite() {
+            ai.candidate_loss
+        } else {
+            0.0
+        };
+        ui.label(
+            RichText::new(trf!("Live loss {:.4} · candidate {:.4}", live, cand))
+                .font(theme::regular(12.0))
+                .color(t.text2),
+        );
+    }
     if let Some(s) = &ai.last_stats {
         ui.label(
             RichText::new(trf!(
@@ -287,6 +305,9 @@ fn learning(ui: &mut Ui, t: &Theme, ai: &mut AiTrader) {
             .color(t.text2),
         );
     }
+    if ai.training {
+        ui.label(RichText::new(tr("Training…")).font(theme::regular(11.0)).color(t.text3));
+    }
     ui.add_space(8.0);
     let mut auto = ai.auto_learn;
     if widgets::checkbox(ui, &mut auto, tr("Learn while trading")).changed() {
@@ -294,10 +315,27 @@ fn learning(ui: &mut Ui, t: &Theme, ai: &mut AiTrader) {
         ai.dirty = true;
     }
     ui.add_space(8.0);
-    if widgets::button(ui, Kind::Secondary, true, Some(ph::FLOPPY_DISK), tr("Save model")).clicked() {
-        ai.save_model();
-        ai.status = tr("Model saved").to_string();
-    }
+    ui.horizontal_wrapped(|ui| {
+        if widgets::button(ui, Kind::Secondary, true, Some(ph::FLOPPY_DISK), tr("Save model")).clicked() {
+            ai.save_model();
+            ai.status = tr("Model saved").to_string();
+        }
+        if widgets::button(ui, Kind::Secondary, true, Some(ph::TRASH), tr("Clear replay")).clicked() {
+            ai.clear_replay();
+        }
+        if widgets::button(ui, Kind::Secondary, true, Some(ph::EXPORT), tr("Export experience")).clicked() {
+            match ai.export_experience() {
+                Ok(n) => ai.status = trf!("Exported {} experiences", n),
+                Err(e) => ai.status = trf!("Couldn't export experience: {e}"),
+            }
+        }
+    });
+    ui.add_space(10.0);
+    ui.label(
+        RichText::new(tr("Training runs a batch after each closed bar, in the background; a candidate replaces the model only when its validation loss is lower."))
+            .font(theme::regular(11.0))
+            .color(t.text3),
+    );
 }
 
 fn settings(ui: &mut Ui, t: &Theme, ai: &mut AiTrader) {

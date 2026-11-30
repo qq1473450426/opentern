@@ -47,7 +47,6 @@ impl Default for Config {
 }
 
 /// A small config for tests and for dry runs: fewer units, a short buffer.
-#[cfg(test)]
 pub fn small() -> Config {
     Config {
         state_dim: 8,

@@ -219,6 +219,31 @@ impl Agent {
         self.t2.lerp_to(&self.c2, tau);
     }
 
+    /// Mean squared TD error of the current critics on a held-out set, with
+    /// the actor's deterministic next action. Lower is better; the trainer
+    /// uses it to decide whether a candidate may replace the live model.
+    pub fn td_loss(&self, batch: &[Transition]) -> f32 {
+        if batch.is_empty() {
+            return 0.0;
+        }
+        let mut sum = 0.0;
+        for t in batch {
+            let (next_mean, _) = self.actor.forward(&t.next_state);
+            let next_action: Vec<f32> = next_mean.into_iter().map(|z| z.tanh()).collect();
+            let mut next = Vec::with_capacity(t.next_state.len() + next_action.len());
+            next.extend_from_slice(&t.next_state);
+            next.extend_from_slice(&next_action);
+            let q_next = self.t1.forward(&next).min(self.t2.forward(&next));
+            let y = t.reward + self.cfg.gamma * (1.0 - t.done as u8 as f32) * q_next;
+            let mut cur = Vec::with_capacity(t.state.len() + t.action.len());
+            cur.extend_from_slice(&t.state);
+            cur.extend_from_slice(&t.action);
+            let q = 0.5 * (self.c1.forward(&cur) + self.c2.forward(&cur));
+            sum += (q - y) * (q - y);
+        }
+        sum / batch.len() as f32
+    }
+
     /// Save every weight and the temperature into a flat little-endian blob.
     pub fn to_bytes(&self) -> Vec<u8> {
         let mut out = Vec::new();
@@ -319,4 +344,55 @@ fn add_critic_grad(acc: &mut crate::sac::net::CriticGrad, g: &crate::sac::net::C
     acc.l1.add(&g.l1);
     acc.l2.add(&g.l2);
     acc.out.add(&g.out);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::config;
+
+    fn transitions() -> Vec<Transition> {
+        (0..24)
+            .map(|i| {
+                let x = i as f32 * 0.1;
+                let state = vec![x.sin(), x.cos(), x * 0.1, 0.0, 0.5, -0.2, 0.1, 0.0];
+                let next = vec![x.sin() * 0.9, x.cos(), x * 0.09, 0.01, 0.5, -0.2, 0.1, 0.0];
+                Transition {
+                    state: state.clone(),
+                    action: vec![0.1, -0.2],
+                    // done, so the target is just the reward and the test
+                    // measures whether the critics learn it.
+                    reward: 2.0 * state[0] - state[1],
+                    next_state: next,
+                    done: true,
+                }
+            })
+            .collect()
+    }
+
+    #[test]
+    fn the_td_loss_falls_with_training() {
+        let mut agent = Agent::new(config::small());
+        let batch = transitions();
+        let before = agent.td_loss(&batch);
+        for _ in 0..80 {
+            agent.update(&batch[..16]);
+        }
+        let after = agent.td_loss(&batch);
+        assert!(after < before, "td loss {before} -> {after}");
+    }
+
+    #[test]
+    fn actions_and_save_load_round_trip() {
+        let agent = Agent::new(config::small());
+        let state = vec![0.1; 8];
+        let action = agent.act(&state);
+        assert!(action.iter().all(|v| (-1.0..=1.0).contains(v)));
+        let bytes = agent.to_bytes();
+        let loaded = Agent::from_bytes(config::small(), &bytes).expect("same shape");
+        let same = loaded.act(&state);
+        for (a, b) in action.iter().zip(&same) {
+            assert!((a - b).abs() < 1e-6);
+        }
+    }
 }

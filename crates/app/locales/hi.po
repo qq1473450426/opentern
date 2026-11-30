@@ -1128,6 +1128,9 @@ msgstr "इतिहास साफ़ करें"
 msgid "Clear price cache"
 msgstr "भाव कैश साफ़ करें"
 
+msgid "Clear replay"
+msgstr ""
+
 msgid "Clear saved logos"
 msgstr "सहेजे लोगो हटाएँ"
 
@@ -1316,6 +1319,9 @@ msgstr "कॉपी नहीं हो सका: {e}"
 #, message
 msgid "Couldn't delete it: {e}"
 msgstr "हटाया नहीं जा सका: {e}"
+
+msgid "Couldn't export experience: {e}"
+msgstr ""
 
 msgid "Couldn't export."
 msgstr "निर्यात नहीं हो सका।"
@@ -2003,8 +2009,14 @@ msgstr "निर्यात"
 msgid "Export and import"
 msgstr "निर्यात और आयात"
 
+msgid "Export experience"
+msgstr ""
+
 msgid "Export: save the list of trades as a CSV file"
 msgstr "निर्यात: ट्रेड सूची CSV फ़ाइल में सहेजें"
+
+msgid "Exported {0} experiences"
+msgstr ""
 
 msgid "Exported {when} · Opentern {0}"
 msgstr "{when} को निर्यात · Opentern {0}"
@@ -2782,6 +2794,9 @@ msgstr "आपकी स्क्रिप्ट दिखाईं"
 msgid "Live"
 msgstr "लाइव"
 
+msgid "Live loss {0} · candidate {1}"
+msgstr ""
+
 msgid "Ln {line}, Col {col}      Spaces: {0}      UTF-8      {1}"
 msgstr "पंक्ति {line}, स्तंभ {col}      स्पेस: {0}      UTF-8      {1}"
 
@@ -3210,6 +3225,9 @@ msgid "Model"
 msgstr "मॉडल"
 
 msgid "Model saved"
+msgstr ""
+
+msgid "Model {0} accepted"
 msgstr ""
 
 msgid "Momentum"
@@ -4505,6 +4523,9 @@ msgstr "रीप्ले"
 msgid "Replay buffer"
 msgstr ""
 
+msgid "Replay cleared"
+msgstr ""
+
 #, message
 msgid "Replay: {a}"
 msgstr "रीप्ले: {a}"
@@ -5783,6 +5804,12 @@ msgstr "ट्रेलिंग स्टॉप"
 
 msgid "Trailing twelve months. For the index: weighted by revenue"
 msgstr "पिछले बारह महीने। सूचकांक के लिए: आय के अनुसार भारित"
+
+msgid "Training runs a batch after each closed bar, in the background; a candidate replaces the model only when its validation loss is lower."
+msgstr ""
+
+msgid "Training…"
+msgstr ""
 
 msgid "Trend"
 msgstr "ट्रेंड"
