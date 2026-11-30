@@ -28,6 +28,7 @@ refers to a section of `docs/design.md`.
 | `docs/notes/data.md` | Data flow, providers and their gotchas, calendars, corporate actions, commodities, indices and rates, perpetuals, delisted pairs, logos, special sessions, pre-market, robustness, the Yahoo price feed, splits |
 | `docs/notes/markets.md` | Market overview, custom indices, Seasonality |
 | `docs/notes/agents.md` | The agent panel: Claude Code and Codex protocols, tools, look, attachments, sign-in, accounts |
+| `docs/notes/ai.md` | The local SAC AI Trader: crate layout, state/action/risk/paper/learning, its limits |
 | `docs/notes/transfer-security.md` | Export and import, device handoff, untrusted-input rules, fuzzing, cargo-deny |
 | `docs/notes/i18n.md` | Languages: how text is translated, catalogs, fonts, adding a text or a language |
 | `docs/notes/release.md` | CI and packaging, website and screenshots, the release checklist |

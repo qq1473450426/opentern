@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### New
+- **AI Trader.** A local Soft Actor-Critic agent in the right rail: it reads the charts' recent bars and the Pine/built-in indicator outputs into a fixed state and decides direction, margin, leverage, stop and take profit. A hard risk guard bounds every action, an independent $100 paper account (fees, slippage, funding, liquidation) executes it, and a replay buffer trains the model while it runs. Watch the account, decisions, chart bindings, trades, learning and settings in the widget; Start/Stop is in its header. Local only, no live trading, no promise of profit.
+
 ### Changed
 - **The Strategy Report's chart opens on "All bars"**, the same span as the report's numbers. "First trade" is a click away, and the chart remembers whichever you picked last.
 - **Line width and style are buttons.** On a drawing's bar (and in Settings → Drawings) the width and style dropdowns are now two buttons that show the line as it is; click to step to the next width or style, right-click to go back.
