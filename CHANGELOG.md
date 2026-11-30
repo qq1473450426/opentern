@@ -6,6 +6,7 @@
 - **AI Trader.** A local Soft Actor-Critic agent in the right rail: it reads the charts' recent bars and the Pine/built-in indicator outputs into a fixed state and decides direction, margin, leverage, stop and take profit. A hard risk guard bounds every action, an independent $100 paper account (fees, slippage, funding, liquidation) executes it, and a replay buffer trains the model while it runs. Watch the account, decisions, chart bindings, trades, learning and settings in the widget; Start/Stop is in its header. Local only, no live trading, no promise of profit.
 
 ### Changed
+- **AI Trader training moved off the frame.** A background thread trains a candidate model on a batch; every tenth experience is held out, and the candidate replaces the live model only when its held-out TD loss is at least 2% lower. The Learning tab shows the model version and both losses, and can clear or export the replay buffer.
 - **The Strategy Report's chart opens on "All bars"**, the same span as the report's numbers. "First trade" is a click away, and the chart remembers whichever you picked last.
 - **Line width and style are buttons.** On a drawing's bar (and in Settings → Drawings) the width and style dropdowns are now two buttons that show the line as it is; click to step to the next width or style, right-click to go back.
 - **Choosing what an alert watches.** Watch lists the price, each indicator and each line once; an indicator's plots and alerts are in a second list under it. Plots a script keeps off the chart (`display.none`) are no longer offered.

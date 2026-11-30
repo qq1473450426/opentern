@@ -35,11 +35,15 @@ under `<workspace>/ai/model.bin`.
 
 ## Decisions and limits (read before changing)
 
-- Training is one batch per closed bar on the UI thread, after the decision; it is not a
-  separate training thread yet. At most one update per bar, and only when the replay buffer
-  has a batch. Keep an eye on frame time if the batch or network sizes grow.
-- The live model is the one that trades and learns. There is no candidate-vs-live validation
-  switch yet; `Learner::save_best` is there for when historical replay validation exists.
+- Training runs on a background candidate thread (`ai_trader/trainer.rs`), one batch per
+  closed bar, never in the frame. The thread owns a candidate `Agent` copied from the live
+  model; the app sends a training batch and a held-out validation batch. Every tenth
+  experience is held out of training. The candidate replaces the live model only when its
+  mean-squared TD loss on the held-out batch is at least 2% lower; otherwise the candidate is
+  reset to the live weights after 20 rejections. `Agent::td_loss` is the validation score.
+- The Learning tab shows the model version, the live and candidate losses, trainer updates,
+  and can clear or export the replay buffer (JSON lines under `<workspace>/ai/`). Do not
+  describe the validation as trading profit: it is a TD loss, not a backtest.
 - The account is in memory: a restart resets balance/position/trades (settings and the model
   persist). Do not claim otherwise in the UI.
 - Charts feed the state in slot order; the first enabled chart is the decision clock and the
@@ -52,9 +56,10 @@ under `<workspace>/ai/model.bin`.
 
 ## Tests
 
-- `cargo test -p opentern-ai`: layers, critic loss decrease, action/risk mapping, paper P&L
-  and exits, reward signs, checkpoint round-trip, buffer/filling.
-- `cargo test -p opentern --bin opentern ai_trader`: snapshot from a chart, one decision
-  per new bar with replay growth, and the widget drawing across tabs.
+- `cargo test -p opentern-ai`: layers, critic loss decrease, TD loss decrease, action/risk
+  mapping, paper P&L and exits, reward signs, checkpoint round-trip, buffer/filling.
+- `cargo test -p opentern --bin opentern ai_trader`: snapshot from a chart, one decision per
+  new bar with replay growth, a training round reporting back, and the widget drawing across
+  tabs. `trainer.rs` tests the thread's report and loadable weights.
 - I18n: run `UPDATE_POT=1 cargo test -p opentern i18n` after adding text, then translate the
   new zh-Hans entries. New Chinese characters are checked against the bundled fonts.
