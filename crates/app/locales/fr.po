@@ -196,6 +196,9 @@ msgstr ""
 msgid "ADX Smoothing"
 msgstr "Lissage de l'ADX"
 
+msgid "AI Trader"
+msgstr ""
+
 msgid "AO"
 msgstr ""
 
@@ -252,6 +255,12 @@ msgstr "Compte"
 
 msgid "Account ID"
 msgstr "ID du compte"
+
+msgid "Account equity"
+msgstr ""
+
+msgid "Account reset"
+msgstr ""
 
 msgid "Account settings"
 msgstr "Paramètres du compte"
@@ -1006,8 +1015,14 @@ msgstr "Graphique à droite"
 msgid "Chart type"
 msgstr "Type de graphique"
 
+msgid "Charts"
+msgstr ""
+
 msgid "Charts download their prices again when you open them. Older minute and hour bars may not come back: data sources only keep recent ones (Yahoo: about a week of 1-minute bars, 60 days of 15-minute). Muhurat and other special sessions recorded live won't come back either."
 msgstr "Les graphiques retéléchargent leurs prix à l'ouverture. Les anciennes barres de minutes et d'heures peuvent ne pas revenir : les sources ne gardent que les récentes (Yahoo : environ une semaine de barres d'une minute, 60 jours de 15 minutes). Les séances Muhurat et autres séances spéciales enregistrées en direct ne reviendront pas non plus."
+
+msgid "Charts in the decision"
+msgstr ""
 
 msgid "Charts, scripts and backtests. All on your own machine."
 msgstr "Graphiques, scripts et backtests. Tout sur votre machine."
@@ -1058,6 +1073,9 @@ msgstr "Choisir un dossier de scripts"
 
 msgid "Choose a snapshots folder"
 msgstr "Choisir un dossier de captures"
+
+msgid "Choose at least one chart"
+msgstr ""
 
 msgid "Choose file"
 msgstr "Choisir un fichier"
@@ -1435,6 +1453,9 @@ msgstr "Créer une alerte"
 msgid "Create {0}"
 msgstr "Créer {0}"
 
+msgid "Critic loss {0} · actor loss {1}"
+msgstr ""
+
 msgid "Cross"
 msgstr "Croix"
 
@@ -1534,6 +1555,9 @@ msgstr "déc."
 msgid "December"
 msgstr "décembre"
 
+msgid "Decision"
+msgstr ""
+
 msgid "Declined"
 msgstr "Refusé"
 
@@ -1623,6 +1647,9 @@ msgstr "Écart"
 
 msgid "Difference"
 msgstr "Différence"
+
+msgid "Direction"
+msgstr ""
 
 msgid "Directional Movement Index"
 msgstr "Indice de mouvement directionnel"
@@ -1888,6 +1915,9 @@ msgstr "Saisissez ce code sur votre autre appareil"
 msgid "Enterprise value over trailing EBITDA. For the index: total EV over total EBITDA"
 msgstr "Valeur d'entreprise sur EBITDA des douze derniers mois. Pour l'indice : EV totale sur EBITDA total"
 
+msgid "Entropy alpha"
+msgstr ""
+
 msgid "Entry {side}"
 msgstr "Entrée {side}"
 
@@ -1902,6 +1932,9 @@ msgstr "Équipondéré"
 
 msgid "Equity"
 msgstr "Capital"
+
+msgid "Equity ${0} · reward {1}"
+msgstr ""
 
 msgid "Eraser"
 msgstr "Gomme"
@@ -2219,6 +2252,9 @@ msgstr "Profit brut"
 msgid "Growth and margins"
 msgstr "Croissance et marges"
 
+msgid "HOLD"
+msgstr ""
+
 msgid "HOURS"
 msgstr "HEURES"
 
@@ -2441,6 +2477,9 @@ msgstr "Valeurs des indicateurs"
 msgid "Indicators"
 msgstr "Indicateurs"
 
+msgid "Indicators on these charts feed the state; up to eight charts."
+msgstr ""
+
 msgid "Indicators, metrics and strategies (/)"
 msgstr "Indicateurs, métriques et stratégies (/)"
 
@@ -2566,6 +2605,9 @@ msgstr "Fondation de la Corée"
 msgid "Kraken has no {0} bars"
 msgstr "Kraken n'a pas de barres {0}"
 
+msgid "LONG"
+msgstr ""
+
 msgid "Labels on price scale"
 msgstr "Étiquettes sur l'échelle des prix"
 
@@ -2626,6 +2668,12 @@ msgstr "Ligne avancée B"
 
 msgid "Leading Span B Length"
 msgstr "Longueur de la ligne avancée B"
+
+msgid "Learn while trading"
+msgstr ""
+
+msgid "Learning"
+msgstr ""
 
 msgid "Least Squares Moving Average"
 msgstr "Moyenne mobile des moindres carrés"
@@ -3008,6 +3056,9 @@ msgstr "Marge des positions courtes"
 msgid "Margin in use {0}{unit} · Buying power {1}{unit}"
 msgstr "Marge utilisée {0}{unit} · Pouvoir d'achat {1}{unit}"
 
+msgid "Margin {0}% · {1}x · SL {2}% · TP {3}%"
+msgstr ""
+
 msgid "Marine Day"
 msgstr "Jour de la mer"
 
@@ -3157,6 +3208,9 @@ msgstr "Minutes"
 
 msgid "Model"
 msgstr "Modèle"
+
+msgid "Model saved"
+msgstr ""
 
 msgid "Momentum"
 msgstr "Momentum"
@@ -3431,6 +3485,9 @@ msgstr "Pas de fondamentaux pour ce marché."
 msgid "No daily history for this symbol."
 msgstr "Pas d'historique quotidien pour ce symbole."
 
+msgid "No decision yet"
+msgstr ""
+
 msgid "No favorites yet"
 msgstr "Aucun favori"
 
@@ -3511,6 +3568,9 @@ msgstr "Aucun symbole ne correspond."
 
 msgid "No symbols yet"
 msgstr "Aucun symbole"
+
+msgid "No trades yet"
+msgstr ""
 
 msgid "No working orders."
 msgstr "Aucun ordre en cours."
@@ -4046,6 +4106,9 @@ msgstr "Port"
 msgid "Portfolio"
 msgstr "Portefeuille"
 
+msgid "Position"
+msgstr ""
+
 msgid "Position size"
 msgstr "Taille de position"
 
@@ -4439,6 +4502,9 @@ msgstr "Remplacer et redémarrer"
 msgid "Replay"
 msgstr "Relecture"
 
+msgid "Replay buffer"
+msgstr ""
+
 #, message
 msgid "Replay: {a}"
 msgstr "Relecture : {a}"
@@ -4596,6 +4662,9 @@ msgstr ""
 msgid "SCALE"
 msgstr "ÉCHELLE"
 
+msgid "SHORT"
+msgstr ""
+
 msgid "SIP: prices from all US exchanges, not just IEX"
 msgstr "SIP : prix de toutes les bourses américaines, pas seulement IEX"
 
@@ -4673,6 +4742,9 @@ msgstr "Enregistrer le modèle d'indicateurs"
 
 msgid "Save layout"
 msgstr "Enregistrer la disposition"
+
+msgid "Save model"
+msgstr ""
 
 msgid "Save template as"
 msgstr "Enregistrer le modèle sous"
@@ -5496,6 +5568,9 @@ msgstr "Le port doit être un nombre, en général 587 ou 465."
 msgid "The quantity rounds down to it; 0 for any."
 msgstr "La quantité est arrondie à l’inférieur ; 0 pour aucune."
 
+msgid "The risk guard always caps leverage, margin and a stop-out's cost."
+msgstr ""
+
 msgid "The same, and it also starts when you log in to your computer, so alerts keep working after a restart."
 msgstr "Pareil, et il démarre aussi à l'ouverture de votre session, pour que les alertes continuent après un redémarrage."
 
@@ -5684,6 +5759,9 @@ msgstr "Transactions"
 
 msgid "Trades analysis"
 msgstr "Analyse des transactions"
+
+msgid "Trades {0} · wins {1} · losses {2}"
+msgstr ""
 
 msgid "Trading Sessions"
 msgstr "Séances de négociation"
@@ -6020,6 +6098,9 @@ msgstr "En attente à ce prix"
 
 msgid "Waiting for Windows"
 msgstr "En attente de Windows"
+
+msgid "Waiting for a closed bar"
+msgstr ""
 
 msgid "Waiting for the other device"
 msgstr "En attente de l'autre appareil"

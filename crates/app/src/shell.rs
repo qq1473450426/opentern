@@ -47,10 +47,11 @@ pub enum Widget {
     News,
     Notifications,
     Claude,
+    AiTrader,
 }
 
 impl Widget {
-    pub const ALL: [Widget; 9] = [
+    pub const ALL: [Widget; 10] = [
         Widget::Watchlist,
         Widget::Alerts,
         Widget::ObjectTree,
@@ -60,6 +61,7 @@ impl Widget {
         Widget::News,
         Widget::Notifications,
         Widget::Claude,
+        Widget::AiTrader,
     ];
 
     fn icon(self) -> &'static str {
@@ -73,6 +75,7 @@ impl Widget {
             Widget::News => ph::NEWSPAPER,
             Widget::Notifications => ph::BELL_SIMPLE,
             Widget::Claude => ph::SPARKLE,
+            Widget::AiTrader => ph::ROBOT,
         }
     }
 
@@ -87,6 +90,7 @@ impl Widget {
             Widget::News => nt!("News"),
             Widget::Notifications => nt!("Notifications"),
             Widget::Claude => nt!("Agent"),
+            Widget::AiTrader => nt!("AI Trader"),
         }
     }
 }
@@ -1147,6 +1151,7 @@ impl App {
                     Widget::Dom => self.dom_widget(ui, t),
                     Widget::News => self.news_widget(ui, t),
                     Widget::Calendar => self.calendar_widget(ui, t),
+                    Widget::AiTrader => self.ai_trader_widget(ui, t),
                 }
             });
     }

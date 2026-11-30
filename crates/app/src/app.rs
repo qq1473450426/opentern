@@ -90,6 +90,8 @@ pub struct App {
     pub strategies: crate::strategy::Strategies,
     /// The paper trading account and its ticket.
     pub paper: crate::paper::Paper,
+    /// The local SAC trading agent, its paper account and learning loop.
+    pub ai: crate::ai_trader::AiTrader,
     /// Alerts, their log and toasts.
     pub alerts: crate::alerts::Alerts,
     pub editor: crate::editor::Editor,
@@ -255,6 +257,7 @@ impl App {
         };
         let (watchlists, active_list) = App::load_watchlists(&store);
         let paper = crate::paper::Paper::load(&store);
+        let ai = crate::ai_trader::AiTrader::load(&store);
         let alerts = crate::alerts::Alerts::load(
             &store,
             folders.scripts.clone().unwrap_or_else(|| store.dir().join("scripts")),
@@ -297,6 +300,7 @@ impl App {
             scripts: Vec::new(),
             strategies: Default::default(),
             paper,
+            ai,
             alerts,
             editor: Default::default(),
             screener: Default::default(),
@@ -2356,6 +2360,7 @@ impl App {
         self.poll_overview(&ctx);
         self.claude_note_click(&ctx);
         self.shortcuts(&ctx);
+        self.poll_ai();
         self.shell(ui);
         self.drawing_bar(&ctx);
         self.favorite_toolbar(&ctx);

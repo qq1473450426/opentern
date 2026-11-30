@@ -196,6 +196,9 @@ msgstr ""
 msgid "ADX Smoothing"
 msgstr ""
 
+msgid "AI Trader"
+msgstr ""
+
 msgid "AO"
 msgstr ""
 
@@ -251,6 +254,12 @@ msgid "Account"
 msgstr ""
 
 msgid "Account ID"
+msgstr ""
+
+msgid "Account equity"
+msgstr ""
+
+msgid "Account reset"
 msgstr ""
 
 msgid "Account settings"
@@ -1006,7 +1015,13 @@ msgstr ""
 msgid "Chart type"
 msgstr ""
 
+msgid "Charts"
+msgstr ""
+
 msgid "Charts download their prices again when you open them. Older minute and hour bars may not come back: data sources only keep recent ones (Yahoo: about a week of 1-minute bars, 60 days of 15-minute). Muhurat and other special sessions recorded live won't come back either."
+msgstr ""
+
+msgid "Charts in the decision"
 msgstr ""
 
 msgid "Charts, scripts and backtests. All on your own machine."
@@ -1057,6 +1072,9 @@ msgid "Choose a scripts folder"
 msgstr ""
 
 msgid "Choose a snapshots folder"
+msgstr ""
+
+msgid "Choose at least one chart"
 msgstr ""
 
 msgid "Choose file"
@@ -1435,6 +1453,9 @@ msgstr ""
 msgid "Create {0}"
 msgstr ""
 
+msgid "Critic loss {0} · actor loss {1}"
+msgstr ""
+
 msgid "Cross"
 msgstr ""
 
@@ -1534,6 +1555,9 @@ msgstr ""
 msgid "December"
 msgstr ""
 
+msgid "Decision"
+msgstr ""
+
 msgid "Declined"
 msgstr ""
 
@@ -1622,6 +1646,9 @@ msgid "Deviation"
 msgstr ""
 
 msgid "Difference"
+msgstr ""
+
+msgid "Direction"
 msgstr ""
 
 msgid "Directional Movement Index"
@@ -1888,6 +1915,9 @@ msgstr ""
 msgid "Enterprise value over trailing EBITDA. For the index: total EV over total EBITDA"
 msgstr ""
 
+msgid "Entropy alpha"
+msgstr ""
+
 msgid "Entry {side}"
 msgstr ""
 
@@ -1901,6 +1931,9 @@ msgid "Equal weight"
 msgstr ""
 
 msgid "Equity"
+msgstr ""
+
+msgid "Equity ${0} · reward {1}"
 msgstr ""
 
 msgid "Eraser"
@@ -2219,6 +2252,9 @@ msgstr ""
 msgid "Growth and margins"
 msgstr ""
 
+msgid "HOLD"
+msgstr ""
+
 msgid "HOURS"
 msgstr ""
 
@@ -2441,6 +2477,9 @@ msgstr ""
 msgid "Indicators"
 msgstr ""
 
+msgid "Indicators on these charts feed the state; up to eight charts."
+msgstr ""
+
 msgid "Indicators, metrics and strategies (/)"
 msgstr ""
 
@@ -2566,6 +2605,9 @@ msgstr ""
 msgid "Kraken has no {0} bars"
 msgstr ""
 
+msgid "LONG"
+msgstr ""
+
 msgid "Labels on price scale"
 msgstr ""
 
@@ -2625,6 +2667,12 @@ msgid "Leading Span B"
 msgstr ""
 
 msgid "Leading Span B Length"
+msgstr ""
+
+msgid "Learn while trading"
+msgstr ""
+
+msgid "Learning"
 msgstr ""
 
 msgid "Least Squares Moving Average"
@@ -3008,6 +3056,9 @@ msgstr ""
 msgid "Margin in use {0}{unit} · Buying power {1}{unit}"
 msgstr ""
 
+msgid "Margin {0}% · {1}x · SL {2}% · TP {3}%"
+msgstr ""
+
 msgid "Marine Day"
 msgstr ""
 
@@ -3156,6 +3207,9 @@ msgid "Minutes"
 msgstr ""
 
 msgid "Model"
+msgstr ""
+
+msgid "Model saved"
 msgstr ""
 
 msgid "Momentum"
@@ -3431,6 +3485,9 @@ msgstr ""
 msgid "No daily history for this symbol."
 msgstr ""
 
+msgid "No decision yet"
+msgstr ""
+
 msgid "No favorites yet"
 msgstr ""
 
@@ -3510,6 +3567,9 @@ msgid "No symbols match."
 msgstr ""
 
 msgid "No symbols yet"
+msgstr ""
+
+msgid "No trades yet"
 msgstr ""
 
 msgid "No working orders."
@@ -4046,6 +4106,9 @@ msgstr ""
 msgid "Portfolio"
 msgstr ""
 
+msgid "Position"
+msgstr ""
+
 msgid "Position size"
 msgstr ""
 
@@ -4439,6 +4502,9 @@ msgstr ""
 msgid "Replay"
 msgstr ""
 
+msgid "Replay buffer"
+msgstr ""
+
 #, message
 msgid "Replay: {a}"
 msgstr ""
@@ -4596,6 +4662,9 @@ msgstr ""
 msgid "SCALE"
 msgstr ""
 
+msgid "SHORT"
+msgstr ""
+
 msgid "SIP: prices from all US exchanges, not just IEX"
 msgstr ""
 
@@ -4672,6 +4741,9 @@ msgid "Save indicator template"
 msgstr ""
 
 msgid "Save layout"
+msgstr ""
+
+msgid "Save model"
 msgstr ""
 
 msgid "Save template as"
@@ -5496,6 +5568,9 @@ msgstr ""
 msgid "The quantity rounds down to it; 0 for any."
 msgstr ""
 
+msgid "The risk guard always caps leverage, margin and a stop-out's cost."
+msgstr ""
+
 msgid "The same, and it also starts when you log in to your computer, so alerts keep working after a restart."
 msgstr ""
 
@@ -5683,6 +5758,9 @@ msgid "Trades"
 msgstr ""
 
 msgid "Trades analysis"
+msgstr ""
+
+msgid "Trades {0} · wins {1} · losses {2}"
 msgstr ""
 
 msgid "Trading Sessions"
@@ -6019,6 +6097,9 @@ msgid "Waiting at this price"
 msgstr ""
 
 msgid "Waiting for Windows"
+msgstr ""
+
+msgid "Waiting for a closed bar"
 msgstr ""
 
 msgid "Waiting for the other device"

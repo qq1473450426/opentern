@@ -196,6 +196,9 @@ msgstr ""
 msgid "ADX Smoothing"
 msgstr "ADX-utjämning"
 
+msgid "AI Trader"
+msgstr ""
+
 msgid "AO"
 msgstr ""
 
@@ -252,6 +255,12 @@ msgstr "Konto"
 
 msgid "Account ID"
 msgstr "Konto-ID"
+
+msgid "Account equity"
+msgstr ""
+
+msgid "Account reset"
+msgstr ""
 
 msgid "Account settings"
 msgstr "Kontoinställningar"
@@ -1006,8 +1015,14 @@ msgstr "Diagrammet till höger"
 msgid "Chart type"
 msgstr "Diagramtyp"
 
+msgid "Charts"
+msgstr ""
+
 msgid "Charts download their prices again when you open them. Older minute and hour bars may not come back: data sources only keep recent ones (Yahoo: about a week of 1-minute bars, 60 days of 15-minute). Muhurat and other special sessions recorded live won't come back either."
 msgstr "Diagrammen laddar ner sina priser igen när du öppnar dem. Äldre minut- och timstaplar kommer kanske inte tillbaka: datakällor sparar bara de senaste (Yahoo: ungefär en vecka av 1-minutsstaplar, 60 dagar av 15-minuters). Muhurat och andra särskilda handelsdagar som spelats in live kommer inte heller tillbaka."
+
+msgid "Charts in the decision"
+msgstr ""
 
 msgid "Charts, scripts and backtests. All on your own machine."
 msgstr "Diagram, skript och backtester. Allt på din egen dator."
@@ -1058,6 +1073,9 @@ msgstr "Välj en skriptmapp"
 
 msgid "Choose a snapshots folder"
 msgstr "Välj en mapp för ögonblicksbilder"
+
+msgid "Choose at least one chart"
+msgstr ""
 
 msgid "Choose file"
 msgstr "Välj fil"
@@ -1435,6 +1453,9 @@ msgstr "Skapa ett larm"
 msgid "Create {0}"
 msgstr "Skapa {0}"
 
+msgid "Critic loss {0} · actor loss {1}"
+msgstr ""
+
 msgid "Cross"
 msgstr "Kors"
 
@@ -1534,6 +1555,9 @@ msgstr "dec"
 msgid "December"
 msgstr "december"
 
+msgid "Decision"
+msgstr ""
+
 msgid "Declined"
 msgstr "Nekat"
 
@@ -1623,6 +1647,9 @@ msgstr "Avvikelse"
 
 msgid "Difference"
 msgstr "Skillnad"
+
+msgid "Direction"
+msgstr ""
 
 msgid "Directional Movement Index"
 msgstr "Riktningsindex (DMI)"
@@ -1888,6 +1915,9 @@ msgstr "Ange den här koden på din andra enhet"
 msgid "Enterprise value over trailing EBITDA. For the index: total EV over total EBITDA"
 msgstr "Företagsvärde genom EBITDA för tolv månader. För indexet: totalt EV genom totalt EBITDA"
 
+msgid "Entropy alpha"
+msgstr ""
+
 msgid "Entry {side}"
 msgstr "Ingång {side}"
 
@@ -1902,6 +1932,9 @@ msgstr "Lika vikt"
 
 msgid "Equity"
 msgstr "Kapital"
+
+msgid "Equity ${0} · reward {1}"
+msgstr ""
 
 msgid "Eraser"
 msgstr "Suddgummi"
@@ -2219,6 +2252,9 @@ msgstr "Bruttovinst"
 msgid "Growth and margins"
 msgstr "Tillväxt och marginaler"
 
+msgid "HOLD"
+msgstr ""
+
 msgid "HOURS"
 msgstr "TIMMAR"
 
@@ -2441,6 +2477,9 @@ msgstr "Indikatorvärden"
 msgid "Indicators"
 msgstr "Indikatorer"
 
+msgid "Indicators on these charts feed the state; up to eight charts."
+msgstr ""
+
 msgid "Indicators, metrics and strategies (/)"
 msgstr "Indikatorer, mått och strategier (/)"
 
@@ -2566,6 +2605,9 @@ msgstr "Koreas grundande"
 msgid "Kraken has no {0} bars"
 msgstr "Kraken har inga {0}-staplar"
 
+msgid "LONG"
+msgstr ""
+
 msgid "Labels on price scale"
 msgstr "Etiketter på prisskalan"
 
@@ -2626,6 +2668,12 @@ msgstr "Ledande linje B"
 
 msgid "Leading Span B Length"
 msgstr "Längd på ledande linje B"
+
+msgid "Learn while trading"
+msgstr ""
+
+msgid "Learning"
+msgstr ""
 
 msgid "Least Squares Moving Average"
 msgstr "Minsta kvadrat-medelvärde"
@@ -3008,6 +3056,9 @@ msgstr "Marginal för korta positioner"
 msgid "Margin in use {0}{unit} · Buying power {1}{unit}"
 msgstr "Använd marginal {0}{unit} · Köpkraft {1}{unit}"
 
+msgid "Margin {0}% · {1}x · SL {2}% · TP {3}%"
+msgstr ""
+
 msgid "Marine Day"
 msgstr "Havets dag"
 
@@ -3157,6 +3208,9 @@ msgstr "Minuter"
 
 msgid "Model"
 msgstr "Modell"
+
+msgid "Model saved"
+msgstr ""
 
 msgid "Momentum"
 msgstr "Momentum"
@@ -3431,6 +3485,9 @@ msgstr "Inga bolagsfundamenta för den här marknaden."
 msgid "No daily history for this symbol."
 msgstr "Ingen daglig historik för symbolen."
 
+msgid "No decision yet"
+msgstr ""
+
 msgid "No favorites yet"
 msgstr "Inga favoriter än"
 
@@ -3511,6 +3568,9 @@ msgstr "Inga symboler matchar."
 
 msgid "No symbols yet"
 msgstr "Inga symboler än"
+
+msgid "No trades yet"
+msgstr ""
 
 msgid "No working orders."
 msgstr "Inga aktiva order."
@@ -4046,6 +4106,9 @@ msgstr "Port"
 msgid "Portfolio"
 msgstr "Portfölj"
 
+msgid "Position"
+msgstr ""
+
 msgid "Position size"
 msgstr "Positionsstorlek"
 
@@ -4439,6 +4502,9 @@ msgstr "Ersätt och starta om"
 msgid "Replay"
 msgstr "Repris"
 
+msgid "Replay buffer"
+msgstr ""
+
 #, message
 msgid "Replay: {a}"
 msgstr "Repris: {a}"
@@ -4596,6 +4662,9 @@ msgstr ""
 msgid "SCALE"
 msgstr "SKALA"
 
+msgid "SHORT"
+msgstr ""
+
 msgid "SIP: prices from all US exchanges, not just IEX"
 msgstr "SIP: priser från alla USA-börser, inte bara IEX"
 
@@ -4673,6 +4742,9 @@ msgstr "Spara indikatormall"
 
 msgid "Save layout"
 msgstr "Spara layout"
+
+msgid "Save model"
+msgstr ""
 
 msgid "Save template as"
 msgstr "Spara mall som"
@@ -5496,6 +5568,9 @@ msgstr "Porten ska vara ett tal, oftast 587 eller 465."
 msgid "The quantity rounds down to it; 0 for any."
 msgstr "Antalet avrundas nedåt till den; 0 för valfritt."
 
+msgid "The risk guard always caps leverage, margin and a stop-out's cost."
+msgstr ""
+
 msgid "The same, and it also starts when you log in to your computer, so alerts keep working after a restart."
 msgstr "Samma sak, och den startar även när du loggar in på datorn, så att larmen fortsätter efter en omstart."
 
@@ -5684,6 +5759,9 @@ msgstr "Affärer"
 
 msgid "Trades analysis"
 msgstr "Affärsanalys"
+
+msgid "Trades {0} · wins {1} · losses {2}"
+msgstr ""
 
 msgid "Trading Sessions"
 msgstr "Handelssessioner"
@@ -6020,6 +6098,9 @@ msgstr "Väntar på det här priset"
 
 msgid "Waiting for Windows"
 msgstr "Väntar på Windows"
+
+msgid "Waiting for a closed bar"
+msgstr ""
 
 msgid "Waiting for the other device"
 msgstr "Väntar på den andra enheten"

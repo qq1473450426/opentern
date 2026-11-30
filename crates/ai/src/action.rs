@@ -39,7 +39,9 @@ pub enum CloseReason {
     Reverse,
 }
 
-#[derive(Clone, Debug)]
+use serde::{Deserialize, Serialize};
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct ActionLimits {
     pub min_leverage: f32,
     pub max_leverage: f32,

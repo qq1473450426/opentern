@@ -25,6 +25,7 @@ jiff = "0.2.37"
 lettre = { version = "0.11.23", default-features = false, features = ["smtp-transport", "builder", "rustls-tls", "hostname"] }
 notify = "9.0.0"
 notify-rust = "4"
+opentern-ai = { version = "0.3.9", path = "../ai" }
 opentern-core = { version = "0.3.9", path = "../core" }
 opentern-data = { version = "0.3.9", path = "../data" }
 opentern-engine = { version = "0.3.9", path = "../engine" }

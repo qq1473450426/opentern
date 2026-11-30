@@ -1,8 +1,10 @@
 //! The hard risk guard: it never asks the network, it only bounds what it may do.
 
+use serde::{Deserialize, Serialize};
+
 use crate::action::{ActionLimits, CloseReason, MappedAction, Side};
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct RiskLimits {
     pub action: ActionLimits,
     pub max_margin_ratio: f32,

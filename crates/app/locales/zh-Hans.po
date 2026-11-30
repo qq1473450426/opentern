@@ -196,6 +196,9 @@ msgstr ""
 msgid "ADX Smoothing"
 msgstr "ADX 平滑"
 
+msgid "AI Trader"
+msgstr "AI 交易助手"
+
 msgid "AO"
 msgstr ""
 
@@ -252,6 +255,12 @@ msgstr "账户"
 
 msgid "Account ID"
 msgstr "账户 ID"
+
+msgid "Account equity"
+msgstr "账户权益"
+
+msgid "Account reset"
+msgstr "账户已重置"
 
 msgid "Account settings"
 msgstr "账户设置"
@@ -1006,8 +1015,14 @@ msgstr "右侧图表"
 msgid "Chart type"
 msgstr "图表类型"
 
+msgid "Charts"
+msgstr "图表"
+
 msgid "Charts download their prices again when you open them. Older minute and hour bars may not come back: data sources only keep recent ones (Yahoo: about a week of 1-minute bars, 60 days of 15-minute). Muhurat and other special sessions recorded live won't come back either."
 msgstr "图表打开时会重新下载价格。较早的分钟和小时 K 线可能无法恢复：数据源只保留近期数据（Yahoo：1 分钟线约一周，15 分钟线 60 天）。实时记录的 Muhurat 等特别时段也无法恢复。"
+
+msgid "Charts in the decision"
+msgstr "参与决策的图表"
 
 msgid "Charts, scripts and backtests. All on your own machine."
 msgstr "图表、脚本和回测，全在你自己的电脑上。"
@@ -1058,6 +1073,9 @@ msgstr "选择脚本文件夹"
 
 msgid "Choose a snapshots folder"
 msgstr "选择快照文件夹"
+
+msgid "Choose at least one chart"
+msgstr "至少选择一个图表"
 
 msgid "Choose file"
 msgstr "选择文件"
@@ -1435,6 +1453,9 @@ msgstr "创建警报"
 msgid "Create {0}"
 msgstr "创建 {0}"
 
+msgid "Critic loss {0} · actor loss {1}"
+msgstr "Critic 损失 {0} · Actor 损失 {1}"
+
 msgid "Cross"
 msgstr "十字"
 
@@ -1534,6 +1555,9 @@ msgstr "12月"
 msgid "December"
 msgstr "十二月"
 
+msgid "Decision"
+msgstr "决策"
+
 msgid "Declined"
 msgstr "已拒绝"
 
@@ -1623,6 +1647,9 @@ msgstr "偏差"
 
 msgid "Difference"
 msgstr "差值"
+
+msgid "Direction"
+msgstr "方向"
 
 msgid "Directional Movement Index"
 msgstr "趋向指标 (DMI)"
@@ -1888,6 +1915,9 @@ msgstr "在另一台设备上输入此代码"
 msgid "Enterprise value over trailing EBITDA. For the index: total EV over total EBITDA"
 msgstr "企业价值与过去十二个月 EBITDA 之比。指数：总 EV 除以总 EBITDA"
 
+msgid "Entropy alpha"
+msgstr "智能系数"
+
 msgid "Entry {side}"
 msgstr "{side}入场"
 
@@ -1902,6 +1932,9 @@ msgstr "等权重"
 
 msgid "Equity"
 msgstr "权益"
+
+msgid "Equity ${0} · reward {1}"
+msgstr "权益 ${0} · 回报 {1}"
 
 msgid "Eraser"
 msgstr "橡皮擦"
@@ -2219,6 +2252,9 @@ msgstr "总盈利"
 msgid "Growth and margins"
 msgstr "增长与利润率"
 
+msgid "HOLD"
+msgstr "观望"
+
 msgid "HOURS"
 msgstr "小时"
 
@@ -2441,6 +2477,9 @@ msgstr "指标数值"
 msgid "Indicators"
 msgstr "指标"
 
+msgid "Indicators on these charts feed the state; up to eight charts."
+msgstr "这些图表上的指标构成状态输入；最多八个图表。"
+
 msgid "Indicators, metrics and strategies (/)"
 msgstr "指标、度量与策略 (/)"
 
@@ -2566,6 +2605,9 @@ msgstr "开天节"
 msgid "Kraken has no {0} bars"
 msgstr "Kraken 没有 {0} K 线"
 
+msgid "LONG"
+msgstr "做多"
+
 msgid "Labels on price scale"
 msgstr "价格刻度上的标签"
 
@@ -2626,6 +2668,12 @@ msgstr "先行线 B"
 
 msgid "Leading Span B Length"
 msgstr "先行线 B 长度"
+
+msgid "Learn while trading"
+msgstr "交易时改进"
+
+msgid "Learning"
+msgstr "自我改进"
 
 msgid "Least Squares Moving Average"
 msgstr "最小二乘移动平均线"
@@ -3008,6 +3056,9 @@ msgstr "空头保证金"
 msgid "Margin in use {0}{unit} · Buying power {1}{unit}"
 msgstr "已用保证金 {0}{unit} · 购买力 {1}{unit}"
 
+msgid "Margin {0}% · {1}x · SL {2}% · TP {3}%"
+msgstr "保证金 {0}% · {1}x · 止损 {2}% · 止盈 {3}%"
+
 msgid "Marine Day"
 msgstr "海之日"
 
@@ -3157,6 +3208,9 @@ msgstr "分钟"
 
 msgid "Model"
 msgstr "模型"
+
+msgid "Model saved"
+msgstr "模型已保存"
 
 msgid "Momentum"
 msgstr "动量"
@@ -3431,6 +3485,9 @@ msgstr "此市场没有公司基本面数据。"
 msgid "No daily history for this symbol."
 msgstr "此品种没有日线历史。"
 
+msgid "No decision yet"
+msgstr "还没有决策"
+
 msgid "No favorites yet"
 msgstr "暂无收藏"
 
@@ -3511,6 +3568,9 @@ msgstr "没有匹配的品种。"
 
 msgid "No symbols yet"
 msgstr "暂无品种"
+
+msgid "No trades yet"
+msgstr "还没有交易"
 
 msgid "No working orders."
 msgstr "没有挂单。"
@@ -4046,6 +4106,9 @@ msgstr "端口"
 msgid "Portfolio"
 msgstr "投资组合"
 
+msgid "Position"
+msgstr "仓位"
+
 msgid "Position size"
 msgstr "仓位大小"
 
@@ -4439,6 +4502,9 @@ msgstr "替换并重启"
 msgid "Replay"
 msgstr "回放"
 
+msgid "Replay buffer"
+msgstr "经验回放缓存"
+
 #, message
 msgid "Replay: {a}"
 msgstr "回放：{a}"
@@ -4596,6 +4662,9 @@ msgstr ""
 msgid "SCALE"
 msgstr "刻度"
 
+msgid "SHORT"
+msgstr "做空"
+
 msgid "SIP: prices from all US exchanges, not just IEX"
 msgstr "SIP：来自全美交易所的价格，不只是 IEX"
 
@@ -4673,6 +4742,9 @@ msgstr "保存指标模板"
 
 msgid "Save layout"
 msgstr "保存布局"
+
+msgid "Save model"
+msgstr "保存模型"
 
 msgid "Save template as"
 msgstr "将模板另存为"
@@ -5496,6 +5568,9 @@ msgstr "端口应为数字，通常是 587 或 465。"
 msgid "The quantity rounds down to it; 0 for any."
 msgstr "数量向下取整到该值；0 表示不限。"
 
+msgid "The risk guard always caps leverage, margin and a stop-out's cost."
+msgstr "风控始终限制杠杆、保证金和单笔止损成本。"
+
 msgid "The same, and it also starts when you log in to your computer, so alerts keep working after a restart."
 msgstr "同上，并且在你登录电脑时也会启动，重启后警报仍会继续。"
 
@@ -5684,6 +5759,9 @@ msgstr "交易"
 
 msgid "Trades analysis"
 msgstr "交易分析"
+
+msgid "Trades {0} · wins {1} · losses {2}"
+msgstr "交易 {0} · 盈利 {1} · 亏损 {2}"
 
 msgid "Trading Sessions"
 msgstr "交易时段"
@@ -6020,6 +6098,9 @@ msgstr "在此价位等待"
 
 msgid "Waiting for Windows"
 msgstr "正在等待 Windows"
+
+msgid "Waiting for a closed bar"
+msgstr "等待下一根收盘 K 线"
 
 msgid "Waiting for the other device"
 msgstr "正在等待另一台设备"

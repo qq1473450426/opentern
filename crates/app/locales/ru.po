@@ -196,6 +196,9 @@ msgstr ""
 msgid "ADX Smoothing"
 msgstr "Сглаживание ADX"
 
+msgid "AI Trader"
+msgstr ""
+
 msgid "AO"
 msgstr ""
 
@@ -252,6 +255,12 @@ msgstr "Счёт"
 
 msgid "Account ID"
 msgstr "ID счёта"
+
+msgid "Account equity"
+msgstr ""
+
+msgid "Account reset"
+msgstr ""
 
 msgid "Account settings"
 msgstr "Настройки счёта"
@@ -1006,8 +1015,14 @@ msgstr "График справа"
 msgid "Chart type"
 msgstr "Тип графика"
 
+msgid "Charts"
+msgstr ""
+
 msgid "Charts download their prices again when you open them. Older minute and hour bars may not come back: data sources only keep recent ones (Yahoo: about a week of 1-minute bars, 60 days of 15-minute). Muhurat and other special sessions recorded live won't come back either."
 msgstr "Графики заново загрузят цены при открытии. Старые минутные и часовые бары могут не вернуться: источники хранят только недавние (Yahoo: около недели минутных баров, 60 дней 15-минутных). Записанные вживую сессии Мухурат и другие особые сессии тоже не вернутся."
+
+msgid "Charts in the decision"
+msgstr ""
 
 msgid "Charts, scripts and backtests. All on your own machine."
 msgstr "Графики, скрипты и бэктесты. Всё на вашем компьютере."
@@ -1058,6 +1073,9 @@ msgstr "Выберите папку скриптов"
 
 msgid "Choose a snapshots folder"
 msgstr "Выберите папку снимков"
+
+msgid "Choose at least one chart"
+msgstr ""
 
 msgid "Choose file"
 msgstr "Выбрать файл"
@@ -1435,6 +1453,9 @@ msgstr "Создать оповещение"
 msgid "Create {0}"
 msgstr "Создать {0}"
 
+msgid "Critic loss {0} · actor loss {1}"
+msgstr ""
+
 msgid "Cross"
 msgstr "Крест"
 
@@ -1534,6 +1555,9 @@ msgstr "дек."
 msgid "December"
 msgstr "декабрь"
 
+msgid "Decision"
+msgstr ""
+
 msgid "Declined"
 msgstr "Отклонено"
 
@@ -1623,6 +1647,9 @@ msgstr "Отклонение"
 
 msgid "Difference"
 msgstr "Разница"
+
+msgid "Direction"
+msgstr ""
 
 msgid "Directional Movement Index"
 msgstr "Индекс направленного движения"
@@ -1888,6 +1915,9 @@ msgstr "Введите этот код на другом устройстве"
 msgid "Enterprise value over trailing EBITDA. For the index: total EV over total EBITDA"
 msgstr "Стоимость компании к EBITDA за 12 месяцев. Для индекса: суммарная EV к суммарной EBITDA"
 
+msgid "Entropy alpha"
+msgstr ""
+
 msgid "Entry {side}"
 msgstr "Вход {side}"
 
@@ -1902,6 +1932,9 @@ msgstr "Равные веса"
 
 msgid "Equity"
 msgstr "Капитал"
+
+msgid "Equity ${0} · reward {1}"
+msgstr ""
 
 msgid "Eraser"
 msgstr "Ластик"
@@ -2219,6 +2252,9 @@ msgstr "Валовая прибыль"
 msgid "Growth and margins"
 msgstr "Рост и маржа"
 
+msgid "HOLD"
+msgstr ""
+
 msgid "HOURS"
 msgstr "ЧАСЫ"
 
@@ -2441,6 +2477,9 @@ msgstr "Значения индикаторов"
 msgid "Indicators"
 msgstr "Индикаторы"
 
+msgid "Indicators on these charts feed the state; up to eight charts."
+msgstr ""
+
 msgid "Indicators, metrics and strategies (/)"
 msgstr "Индикаторы, метрики и стратегии (/)"
 
@@ -2566,6 +2605,9 @@ msgstr "День основания Кореи"
 msgid "Kraken has no {0} bars"
 msgstr "У Kraken нет баров {0}"
 
+msgid "LONG"
+msgstr ""
+
 msgid "Labels on price scale"
 msgstr "Метки на шкале цен"
 
@@ -2626,6 +2668,12 @@ msgstr "Опережающая линия B"
 
 msgid "Leading Span B Length"
 msgstr "Длина опережающей линии B"
+
+msgid "Learn while trading"
+msgstr ""
+
+msgid "Learning"
+msgstr ""
 
 msgid "Least Squares Moving Average"
 msgstr "Средняя наименьших квадратов"
@@ -3008,6 +3056,9 @@ msgstr "Маржа для коротких позиций"
 msgid "Margin in use {0}{unit} · Buying power {1}{unit}"
 msgstr "Используемая маржа {0}{unit} · Покупательная способность {1}{unit}"
 
+msgid "Margin {0}% · {1}x · SL {2}% · TP {3}%"
+msgstr ""
+
 msgid "Marine Day"
 msgstr "День моря"
 
@@ -3157,6 +3208,9 @@ msgstr "Минуты"
 
 msgid "Model"
 msgstr "Модель"
+
+msgid "Model saved"
+msgstr ""
 
 msgid "Momentum"
 msgstr "Импульс"
@@ -3431,6 +3485,9 @@ msgstr "Для этого рынка нет фундаментальных да�
 msgid "No daily history for this symbol."
 msgstr "Нет дневной истории по этому символу."
 
+msgid "No decision yet"
+msgstr ""
+
 msgid "No favorites yet"
 msgstr "Избранного пока нет"
 
@@ -3511,6 +3568,9 @@ msgstr "Символы не найдены."
 
 msgid "No symbols yet"
 msgstr "Символов пока нет"
+
+msgid "No trades yet"
+msgstr ""
 
 msgid "No working orders."
 msgstr "Нет активных заявок."
@@ -4046,6 +4106,9 @@ msgstr "Порт"
 msgid "Portfolio"
 msgstr "Портфель"
 
+msgid "Position"
+msgstr ""
+
 msgid "Position size"
 msgstr "Размер позиции"
 
@@ -4439,6 +4502,9 @@ msgstr "Заменить и перезапустить"
 msgid "Replay"
 msgstr "Воспроизведение"
 
+msgid "Replay buffer"
+msgstr ""
+
 #, message
 msgid "Replay: {a}"
 msgstr "Воспроизведение: {a}"
@@ -4596,6 +4662,9 @@ msgstr ""
 msgid "SCALE"
 msgstr "ШКАЛА"
 
+msgid "SHORT"
+msgstr ""
+
 msgid "SIP: prices from all US exchanges, not just IEX"
 msgstr "SIP: цены со всех бирж США, а не только IEX"
 
@@ -4673,6 +4742,9 @@ msgstr "Сохранить шаблон индикаторов"
 
 msgid "Save layout"
 msgstr "Сохранить макет"
+
+msgid "Save model"
+msgstr ""
 
 msgid "Save template as"
 msgstr "Сохранить шаблон как"
@@ -5496,6 +5568,9 @@ msgstr "Порт должен быть числом, обычно 587 или 465
 msgid "The quantity rounds down to it; 0 for any."
 msgstr "Количество округляется вниз до него; 0 — любое."
 
+msgid "The risk guard always caps leverage, margin and a stop-out's cost."
+msgstr ""
+
 msgid "The same, and it also starts when you log in to your computer, so alerts keep working after a restart."
 msgstr "То же самое, и запускается при входе в систему, чтобы оповещения работали после перезагрузки."
 
@@ -5684,6 +5759,9 @@ msgstr "Сделки"
 
 msgid "Trades analysis"
 msgstr "Анализ сделок"
+
+msgid "Trades {0} · wins {1} · losses {2}"
+msgstr ""
 
 msgid "Trading Sessions"
 msgstr "Торговые сессии"
@@ -6020,6 +6098,9 @@ msgstr "Ждёт по этой цене"
 
 msgid "Waiting for Windows"
 msgstr "Ожидание Windows"
+
+msgid "Waiting for a closed bar"
+msgstr ""
 
 msgid "Waiting for the other device"
 msgstr "Ожидание другого устройства"

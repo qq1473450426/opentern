@@ -2,11 +2,13 @@
 //! margin and protective exits. It never shares state with the app's Paper
 //! trading panel.
 
+use serde::{Deserialize, Serialize};
+
 use crate::action::{CloseReason, Side};
 use crate::risk::Approved;
 use crate::state::AccountView;
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct PaperConfig {
     pub initial_balance: f64,
     pub fee_rate: f64,

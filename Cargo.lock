@@ -3269,6 +3269,7 @@ dependencies = [
  "memmap2",
  "notify",
  "notify-rust",
+ "opentern-ai",
  "opentern-core",
  "opentern-data",
  "opentern-engine",

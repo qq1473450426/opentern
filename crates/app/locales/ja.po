@@ -196,6 +196,9 @@ msgstr ""
 msgid "ADX Smoothing"
 msgstr "ADX 平滑化"
 
+msgid "AI Trader"
+msgstr ""
+
 msgid "AO"
 msgstr ""
 
@@ -252,6 +255,12 @@ msgstr "口座"
 
 msgid "Account ID"
 msgstr "口座ID"
+
+msgid "Account equity"
+msgstr ""
+
+msgid "Account reset"
+msgstr ""
 
 msgid "Account settings"
 msgstr "口座設定"
@@ -1006,8 +1015,14 @@ msgstr "右のチャート"
 msgid "Chart type"
 msgstr "チャートタイプ"
 
+msgid "Charts"
+msgstr ""
+
 msgid "Charts download their prices again when you open them. Older minute and hour bars may not come back: data sources only keep recent ones (Yahoo: about a week of 1-minute bars, 60 days of 15-minute). Muhurat and other special sessions recorded live won't come back either."
 msgstr "チャートを開くと価格を再ダウンロードします。古い分足・時間足は戻らないことがあります。データ元は直近分しか保持しません(Yahoo: 1分足は約1週間、15分足は60日)。ライブで記録したムフーラト等の特別セッションも戻りません。"
+
+msgid "Charts in the decision"
+msgstr ""
 
 msgid "Charts, scripts and backtests. All on your own machine."
 msgstr "チャート、スクリプト、バックテスト。すべて自分のマシンで。"
@@ -1058,6 +1073,9 @@ msgstr "スクリプトフォルダーを選択"
 
 msgid "Choose a snapshots folder"
 msgstr "スナップショットフォルダーを選択"
+
+msgid "Choose at least one chart"
+msgstr ""
 
 msgid "Choose file"
 msgstr "ファイルを選択"
@@ -1435,6 +1453,9 @@ msgstr "アラートを作成"
 msgid "Create {0}"
 msgstr "{0}を作成"
 
+msgid "Critic loss {0} · actor loss {1}"
+msgstr ""
+
 msgid "Cross"
 msgstr "十字"
 
@@ -1534,6 +1555,9 @@ msgstr "12月"
 msgid "December"
 msgstr "12月"
 
+msgid "Decision"
+msgstr ""
+
 msgid "Declined"
 msgstr "拒否しました"
 
@@ -1623,6 +1647,9 @@ msgstr "偏差"
 
 msgid "Difference"
 msgstr "差"
+
+msgid "Direction"
+msgstr ""
 
 msgid "Directional Movement Index"
 msgstr "方向性指数 (DMI)"
@@ -1888,6 +1915,9 @@ msgstr "もう一方のデバイスでこのコードを入力"
 msgid "Enterprise value over trailing EBITDA. For the index: total EV over total EBITDA"
 msgstr "企業価値 ÷ 直近12か月のEBITDA。指数では合計EV ÷ 合計EBITDA"
 
+msgid "Entropy alpha"
+msgstr ""
+
 msgid "Entry {side}"
 msgstr "{side} 仕掛け"
 
@@ -1902,6 +1932,9 @@ msgstr "均等ウェイト"
 
 msgid "Equity"
 msgstr "資産"
+
+msgid "Equity ${0} · reward {1}"
+msgstr ""
 
 msgid "Eraser"
 msgstr "消しゴム"
@@ -2219,6 +2252,9 @@ msgstr "総利益"
 msgid "Growth and margins"
 msgstr "成長と利益率"
 
+msgid "HOLD"
+msgstr ""
+
 msgid "HOURS"
 msgstr "時間"
 
@@ -2441,6 +2477,9 @@ msgstr "インジケーターの値"
 msgid "Indicators"
 msgstr "インジケーター"
 
+msgid "Indicators on these charts feed the state; up to eight charts."
+msgstr ""
+
 msgid "Indicators, metrics and strategies (/)"
 msgstr "インジケーター、指標、ストラテジー (/)"
 
@@ -2566,6 +2605,9 @@ msgstr "開天節"
 msgid "Kraken has no {0} bars"
 msgstr "Krakenに{0}足はありません"
 
+msgid "LONG"
+msgstr ""
+
 msgid "Labels on price scale"
 msgstr "価格スケール上のラベル"
 
@@ -2626,6 +2668,12 @@ msgstr "先行スパンB"
 
 msgid "Leading Span B Length"
 msgstr "先行スパンBの期間"
+
+msgid "Learn while trading"
+msgstr ""
+
+msgid "Learning"
+msgstr ""
 
 msgid "Least Squares Moving Average"
 msgstr "最小二乗移動平均"
@@ -3008,6 +3056,9 @@ msgstr "売りポジションの証拠金"
 msgid "Margin in use {0}{unit} · Buying power {1}{unit}"
 msgstr "使用証拠金 {0}{unit} · 買付余力 {1}{unit}"
 
+msgid "Margin {0}% · {1}x · SL {2}% · TP {3}%"
+msgstr ""
+
 msgid "Marine Day"
 msgstr "海の日"
 
@@ -3157,6 +3208,9 @@ msgstr "分"
 
 msgid "Model"
 msgstr "モデル"
+
+msgid "Model saved"
+msgstr ""
 
 msgid "Momentum"
 msgstr "モメンタム"
@@ -3431,6 +3485,9 @@ msgstr "この市場の企業ファンダメンタルズはありません。"
 msgid "No daily history for this symbol."
 msgstr "この銘柄の日足履歴はありません。"
 
+msgid "No decision yet"
+msgstr ""
+
 msgid "No favorites yet"
 msgstr "お気に入りはまだありません"
 
@@ -3511,6 +3568,9 @@ msgstr "一致する銘柄はありません。"
 
 msgid "No symbols yet"
 msgstr "銘柄はまだありません"
+
+msgid "No trades yet"
+msgstr ""
 
 msgid "No working orders."
 msgstr "有効な注文はありません。"
@@ -4046,6 +4106,9 @@ msgstr "ポート"
 msgid "Portfolio"
 msgstr "ポートフォリオ"
 
+msgid "Position"
+msgstr ""
+
 msgid "Position size"
 msgstr "ポジションサイズ"
 
@@ -4439,6 +4502,9 @@ msgstr "置き換えて再起動"
 msgid "Replay"
 msgstr "リプレイ"
 
+msgid "Replay buffer"
+msgstr ""
+
 #, message
 msgid "Replay: {a}"
 msgstr "リプレイ: {a}"
@@ -4596,6 +4662,9 @@ msgstr ""
 msgid "SCALE"
 msgstr "スケール"
 
+msgid "SHORT"
+msgstr ""
+
 msgid "SIP: prices from all US exchanges, not just IEX"
 msgstr "SIP: IEXだけでなく全米取引所の価格"
 
@@ -4673,6 +4742,9 @@ msgstr "インジケーターテンプレートを保存"
 
 msgid "Save layout"
 msgstr "レイアウトを保存"
+
+msgid "Save model"
+msgstr ""
 
 msgid "Save template as"
 msgstr "テンプレートとして保存"
@@ -5496,6 +5568,9 @@ msgstr "ポートは数字です。通常は587か465です。"
 msgid "The quantity rounds down to it; 0 for any."
 msgstr "数量はこの単位に切り下げます。0 で制限なし。"
 
+msgid "The risk guard always caps leverage, margin and a stop-out's cost."
+msgstr ""
+
 msgid "The same, and it also starts when you log in to your computer, so alerts keep working after a restart."
 msgstr "同じ動作に加え、コンピューターへのログイン時にも起動するため、再起動後もアラートが続きます。"
 
@@ -5684,6 +5759,9 @@ msgstr "トレード"
 
 msgid "Trades analysis"
 msgstr "トレード分析"
+
+msgid "Trades {0} · wins {1} · losses {2}"
+msgstr ""
 
 msgid "Trading Sessions"
 msgstr "取引セッション"
@@ -6020,6 +6098,9 @@ msgstr "この価格で待機中"
 
 msgid "Waiting for Windows"
 msgstr "Windowsを待っています"
+
+msgid "Waiting for a closed bar"
+msgstr ""
 
 msgid "Waiting for the other device"
 msgstr "もう一方のデバイスを待っています"

@@ -18,6 +18,7 @@ macro_rules! shortcut {
 }
 
 use crate::i18n::tr;
+mod ai_trader;
 mod alerts;
 mod app;
 mod chart;
