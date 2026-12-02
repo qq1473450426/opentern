@@ -80,6 +80,9 @@ msgstr "%Y年%-m月%-d日"
 msgid "+DI"
 msgstr ""
 
+msgid "+{0} MP"
+msgstr ""
+
 msgid "-DI"
 msgstr ""
 
@@ -213,6 +216,9 @@ msgstr ""
 
 msgid "ADX Smoothing"
 msgstr "ADX 平滑化"
+
+msgid "AI Command Deck"
+msgstr ""
 
 msgid "AO"
 msgstr ""
@@ -368,6 +374,9 @@ msgstr "エージェント"
 
 msgid "Agent panel"
 msgstr "エージェントパネル"
+
+msgid "Agent skills"
+msgstr ""
 
 msgid "Alert"
 msgstr "アラート"
@@ -1170,8 +1179,14 @@ msgstr "すべて消去しますか?"
 msgid "Clear history"
 msgstr "履歴を消去"
 
+msgid "Clear log"
+msgstr ""
+
 msgid "Clear price cache"
 msgstr "価格キャッシュを消去"
+
+msgid "Clear replay"
+msgstr ""
 
 msgid "Clear saved logos"
 msgstr "保存済みロゴを消去"
@@ -1510,6 +1525,9 @@ msgstr "アラートを作成"
 msgid "Create {0}"
 msgstr "{0}を作成"
 
+msgid "Critic {0} · actor {1} · alpha {2}"
+msgstr ""
+
 msgid "Cross"
 msgstr "十字"
 
@@ -1615,6 +1633,9 @@ msgstr "12月"
 msgid "December"
 msgstr "12月"
 
+msgid "Deck"
+msgstr ""
+
 msgid "Declined"
 msgstr "拒否しました"
 
@@ -1695,6 +1716,9 @@ msgstr "拒否"
 
 msgid "Depth"
 msgstr "板"
+
+msgid "Describe how the agent should use the equipped skills"
+msgstr ""
 
 msgid "Detrended Price Oscillator"
 msgstr "トレンド除去価格オシレーター"
@@ -1873,6 +1897,9 @@ msgstr ""
 msgid "Each drawing is one go; pick the tool again for the next."
 msgstr "描画は1回ずつ。次はツールを選び直します。"
 
+msgid "Each opening costs {0} MP"
+msgstr ""
+
 msgid "Each symbol's own"
 msgstr "各銘柄の通貨"
 
@@ -1987,8 +2014,17 @@ msgstr "均等"
 msgid "Equal weight"
 msgstr "均等ウェイト"
 
+msgid "Equipped {0} / {1}"
+msgstr ""
+
 msgid "Equity"
 msgstr "資産"
+
+msgid "Equity {0} USDT"
+msgstr ""
+
+msgid "Equity {0} · reward {1}"
+msgstr ""
 
 msgid "Eraser"
 msgstr "消しゴム"
@@ -2062,6 +2098,9 @@ msgstr "エクスポートとインポート"
 
 msgid "Export: save the list of trades as a CSV file"
 msgstr "エクスポート: トレード一覧をCSVで保存"
+
+msgid "Exported {0} records"
+msgstr ""
 
 msgid "Exported {when} · Opentern {0}"
 msgstr "{when} エクスポート · Opentern {0}"
@@ -2175,6 +2214,9 @@ msgstr "フィッシャー変換"
 msgid "Fixed range volume profile"
 msgstr "固定範囲出来高プロファイル"
 
+msgid "Flat"
+msgstr ""
+
 msgid "Flat top/bottom"
 msgstr "フラットトップ/ボトム"
 
@@ -2215,6 +2257,9 @@ msgstr "無料のリアルタイム価格 (IEX)。キー: app.alpaca.markets →
 msgid "Free-float market cap"
 msgstr "浮動株時価総額"
 
+msgid "Freeze HP"
+msgstr ""
+
 msgid "Fri"
 msgstr "金"
 
@@ -2229,6 +2274,9 @@ msgstr "ファイルから"
 
 msgid "From another device"
 msgstr "別のデバイスから"
+
+msgid "Frozen {0} · exchange {1} HP = 1 MP"
+msgstr ""
 
 msgid "Full Moon"
 msgstr "満月"
@@ -2326,6 +2374,12 @@ msgstr "成長と利益率"
 
 msgid "HOURS"
 msgstr "時間"
+
+msgid "HP"
+msgstr ""
+
+msgid "HP is the account equity minus frozen HP. MP only falls when an opening fills; losses never restore MP. Exchanging does not move money, it only locks HP."
+msgstr ""
 
 msgid "HV"
 msgstr ""
@@ -2734,6 +2788,9 @@ msgstr "最大勝ちトレード (総利益比 %)"
 msgid "Last"
 msgstr "現在値"
 
+msgid "Last decision"
+msgstr ""
+
 #, message
 msgid "Last rebalanced {0}."
 msgstr "前回のリバランス: {0}。"
@@ -2752,6 +2809,9 @@ msgstr "先行スパンB"
 
 msgid "Leading Span B Length"
 msgstr "先行スパンBの期間"
+
+msgid "Learn while trading"
+msgstr ""
 
 msgid "Least Squares Moving Average"
 msgstr "最小二乗移動平均"
@@ -2784,6 +2844,12 @@ msgstr "期間"
 
 msgid "Less than"
 msgstr "より小さい"
+
+msgid "Level"
+msgstr ""
+
+msgid "Level {0} · {1} EXP"
+msgstr ""
 
 msgid "Levels"
 msgstr "水準"
@@ -3068,6 +3134,9 @@ msgstr ""
 msgid "MINUTES"
 msgstr "分"
 
+msgid "MP"
+msgstr ""
+
 msgid "MR"
 msgstr ""
 
@@ -3289,6 +3358,9 @@ msgstr "分"
 
 msgid "Model"
 msgstr "モデル"
+
+msgid "Model saved"
+msgstr ""
 
 msgid "Modified Schiff"
 msgstr "修正シフ"
@@ -3804,8 +3876,14 @@ msgstr "足ごとに1回"
 msgid "Once per bar close"
 msgstr "足の確定時に1回"
 
+msgid "Online"
+msgstr ""
+
 msgid "Only once"
 msgstr "1回のみ"
+
+msgid "Only the equipped skills' plots feed the state. Scripts stay Pine/TS/JS/Python and run in the normal engines."
+msgstr ""
 
 msgid "Opacity"
 msgstr "不透明度"
@@ -4078,8 +4156,14 @@ msgstr "パターン"
 msgid "Pause"
 msgstr "一時停止"
 
+msgid "Pause AI"
+msgstr ""
+
 msgid "Pause alerts"
 msgstr "アラートを停止"
+
+msgid "Paused"
+msgstr ""
 
 msgid "Peace Memorial Day"
 msgstr "平和記念日"
@@ -4616,6 +4700,9 @@ msgstr "置き換えて再起動"
 msgid "Replay"
 msgstr "リプレイ"
 
+msgid "Replay cleared"
+msgstr ""
+
 #, message
 msgid "Replay: {a}"
 msgstr "リプレイ: {a}"
@@ -4664,6 +4751,9 @@ msgstr "約定をリセット"
 
 msgid "Resize and maximize charts"
 msgstr "チャートのサイズ変更と最大化"
+
+msgid "Resources"
+msgstr ""
 
 msgid "Respect for the Aged Day"
 msgstr "敬老の日"
@@ -4856,6 +4946,9 @@ msgstr "インジケーターテンプレートを保存"
 
 msgid "Save layout"
 msgstr "レイアウトを保存"
+
+msgid "Save model"
+msgstr ""
 
 msgid "Save template as"
 msgstr "テンプレートとして保存"
@@ -5205,6 +5298,9 @@ msgstr "24時間出来高による大きさ、{0}"
 msgid "Sized by market cap, from {0}"
 msgstr "時価総額による大きさ、{0}"
 
+msgid "Skills"
+msgstr ""
+
 msgid "Slippage"
 msgstr "スリッページ"
 
@@ -5331,6 +5427,9 @@ msgstr "描画ツールバーの一覧でツールに星を付けると、チャ
 
 msgid "Start"
 msgstr "開始"
+
+msgid "Start AI"
+msgstr ""
 
 msgid "Start Sold and Bought again from now"
 msgstr "売られた・買われたを今からやり直す"
@@ -5928,6 +6027,9 @@ msgstr "トレード分析"
 msgid "Trading Sessions"
 msgstr "取引セッション"
 
+msgid "Trading life"
+msgstr ""
+
 msgid "Trading pauses until the book is live"
 msgstr "板がライブになるまで取引は止まります"
 
@@ -5945,6 +6047,15 @@ msgstr "トレーリングストップ"
 
 msgid "Trailing twelve months. For the index: weighted by revenue"
 msgstr "直近12か月。指数では売上高で加重"
+
+msgid "Train now"
+msgstr ""
+
+msgid "Training"
+msgstr ""
+
+msgid "Training runs a batch after a filled bar when auto-learn is on; the reward is log equity minus costs and drawdown."
+msgstr ""
 
 msgid "Trend"
 msgstr "トレンド"
@@ -6269,6 +6380,12 @@ msgstr "この価格で待機中"
 
 msgid "Waiting for Windows"
 msgstr "Windowsを待っています"
+
+msgid "Waiting for a batch"
+msgstr ""
+
+msgid "Waiting for a closed bar"
+msgstr ""
 
 msgid "Waiting for the other device"
 msgstr "もう一方のデバイスを待っています"
@@ -6737,6 +6854,9 @@ msgstr "{0} コピー"
 
 msgid "{0} days"
 msgstr "{0}日"
+
+msgid "{0} decisions · {1} opens · {2} holds · {3} rejected"
+msgstr ""
 
 msgid "{0} h {1} min"
 msgstr "{0}時間{1}分"

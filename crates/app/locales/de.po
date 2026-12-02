@@ -80,6 +80,9 @@ msgstr "%d. %b %Y"
 msgid "+DI"
 msgstr ""
 
+msgid "+{0} MP"
+msgstr ""
+
 msgid "-DI"
 msgstr ""
 
@@ -213,6 +216,9 @@ msgstr ""
 
 msgid "ADX Smoothing"
 msgstr "ADX-Glättung"
+
+msgid "AI Command Deck"
+msgstr ""
 
 msgid "AO"
 msgstr ""
@@ -368,6 +374,9 @@ msgstr "Agent"
 
 msgid "Agent panel"
 msgstr "Agent-Panel"
+
+msgid "Agent skills"
+msgstr ""
 
 msgid "Alert"
 msgstr "Alarm"
@@ -1170,8 +1179,14 @@ msgstr "Alles löschen?"
 msgid "Clear history"
 msgstr "Verlauf löschen"
 
+msgid "Clear log"
+msgstr ""
+
 msgid "Clear price cache"
 msgstr "Kurs-Cache leeren"
+
+msgid "Clear replay"
+msgstr ""
 
 msgid "Clear saved logos"
 msgstr "Gespeicherte Logos löschen"
@@ -1510,6 +1525,9 @@ msgstr "Alarm erstellen"
 msgid "Create {0}"
 msgstr "{0} erstellen"
 
+msgid "Critic {0} · actor {1} · alpha {2}"
+msgstr ""
+
 msgid "Cross"
 msgstr "Kreuz"
 
@@ -1615,6 +1633,9 @@ msgstr "Dez"
 msgid "December"
 msgstr "Dezember"
 
+msgid "Deck"
+msgstr ""
+
 msgid "Declined"
 msgstr "Abgelehnt"
 
@@ -1695,6 +1716,9 @@ msgstr "Ablehnen"
 
 msgid "Depth"
 msgstr "Tiefe"
+
+msgid "Describe how the agent should use the equipped skills"
+msgstr ""
 
 msgid "Detrended Price Oscillator"
 msgstr "Detrended Price Oscillator"
@@ -1873,6 +1897,9 @@ msgstr ""
 msgid "Each drawing is one go; pick the tool again for the next."
 msgstr "Jede Zeichnung einzeln; für die nächste das Werkzeug erneut wählen."
 
+msgid "Each opening costs {0} MP"
+msgstr ""
+
 msgid "Each symbol's own"
 msgstr "Die des Symbols"
 
@@ -1987,8 +2014,17 @@ msgstr "Gleich"
 msgid "Equal weight"
 msgstr "Gleichgewichtet"
 
+msgid "Equipped {0} / {1}"
+msgstr ""
+
 msgid "Equity"
 msgstr "Kapital"
+
+msgid "Equity {0} USDT"
+msgstr ""
+
+msgid "Equity {0} · reward {1}"
+msgstr ""
 
 msgid "Eraser"
 msgstr "Radierer"
@@ -2062,6 +2098,9 @@ msgstr "Export und Import"
 
 msgid "Export: save the list of trades as a CSV file"
 msgstr "Export: Liste der Trades als CSV-Datei speichern"
+
+msgid "Exported {0} records"
+msgstr ""
 
 msgid "Exported {when} · Opentern {0}"
 msgstr "Exportiert {when} · Opentern {0}"
@@ -2175,6 +2214,9 @@ msgstr "Fisher-Transformation"
 msgid "Fixed range volume profile"
 msgstr "Volumenprofil (fester Bereich)"
 
+msgid "Flat"
+msgstr ""
+
 msgid "Flat top/bottom"
 msgstr "Flache Ober-/Unterseite"
 
@@ -2215,6 +2257,9 @@ msgstr "Kostenlose Echtzeitkurse (IEX). Schlüssel: app.alpaca.markets → API k
 msgid "Free-float market cap"
 msgstr "Marktkapitalisierung (Streubesitz)"
 
+msgid "Freeze HP"
+msgstr ""
+
 msgid "Fri"
 msgstr "Fr"
 
@@ -2229,6 +2274,9 @@ msgstr "Aus einer Datei"
 
 msgid "From another device"
 msgstr "Von einem anderen Gerät"
+
+msgid "Frozen {0} · exchange {1} HP = 1 MP"
+msgstr ""
 
 msgid "Full Moon"
 msgstr "Vollmond"
@@ -2326,6 +2374,12 @@ msgstr "Wachstum und Margen"
 
 msgid "HOURS"
 msgstr "STUNDEN"
+
+msgid "HP"
+msgstr ""
+
+msgid "HP is the account equity minus frozen HP. MP only falls when an opening fills; losses never restore MP. Exchanging does not move money, it only locks HP."
+msgstr ""
 
 msgid "HV"
 msgstr ""
@@ -2734,6 +2788,9 @@ msgstr "Größter Gewinntrade, % des Bruttogewinns"
 msgid "Last"
 msgstr "Letzter"
 
+msgid "Last decision"
+msgstr ""
+
 #, message
 msgid "Last rebalanced {0}."
 msgstr "Zuletzt neu gewichtet am {0}."
@@ -2752,6 +2809,9 @@ msgstr "Leading Span B"
 
 msgid "Leading Span B Length"
 msgstr "Länge von Leading Span B"
+
+msgid "Learn while trading"
+msgstr ""
 
 msgid "Least Squares Moving Average"
 msgstr "Kleinste-Quadrate-Durchschnitt"
@@ -2784,6 +2844,12 @@ msgstr "Länge"
 
 msgid "Less than"
 msgstr "Kleiner als"
+
+msgid "Level"
+msgstr ""
+
+msgid "Level {0} · {1} EXP"
+msgstr ""
 
 msgid "Levels"
 msgstr "Niveaus"
@@ -3068,6 +3134,9 @@ msgstr ""
 msgid "MINUTES"
 msgstr "MINUTEN"
 
+msgid "MP"
+msgstr ""
+
 msgid "MR"
 msgstr ""
 
@@ -3289,6 +3358,9 @@ msgstr "Minuten"
 
 msgid "Model"
 msgstr "Modell"
+
+msgid "Model saved"
+msgstr ""
 
 msgid "Modified Schiff"
 msgstr "Modifizierte Schiff"
@@ -3804,8 +3876,14 @@ msgstr "Einmal pro Balken"
 msgid "Once per bar close"
 msgstr "Einmal pro Balkenschluss"
 
+msgid "Online"
+msgstr ""
+
 msgid "Only once"
 msgstr "Nur einmal"
+
+msgid "Only the equipped skills' plots feed the state. Scripts stay Pine/TS/JS/Python and run in the normal engines."
+msgstr ""
 
 msgid "Opacity"
 msgstr "Deckkraft"
@@ -4078,8 +4156,14 @@ msgstr "Muster"
 msgid "Pause"
 msgstr "Pause"
 
+msgid "Pause AI"
+msgstr ""
+
 msgid "Pause alerts"
 msgstr "Alarme pausieren"
+
+msgid "Paused"
+msgstr ""
 
 msgid "Peace Memorial Day"
 msgstr "Friedensgedenktag"
@@ -4616,6 +4700,9 @@ msgstr "Ersetzen und neu starten"
 msgid "Replay"
 msgstr "Replay"
 
+msgid "Replay cleared"
+msgstr ""
+
 #, message
 msgid "Replay: {a}"
 msgstr "Replay: {a}"
@@ -4664,6 +4751,9 @@ msgstr "Gehandelt zurücksetzen"
 
 msgid "Resize and maximize charts"
 msgstr "Charts anpassen und maximieren"
+
+msgid "Resources"
+msgstr ""
 
 msgid "Respect for the Aged Day"
 msgstr "Tag der Achtung vor dem Alter"
@@ -4856,6 +4946,9 @@ msgstr "Indikatorvorlage speichern"
 
 msgid "Save layout"
 msgstr "Layout speichern"
+
+msgid "Save model"
+msgstr ""
 
 msgid "Save template as"
 msgstr "Vorlage speichern als"
@@ -5205,6 +5298,9 @@ msgstr "Größe nach 24h-Volumen, von {0}"
 msgid "Sized by market cap, from {0}"
 msgstr "Größe nach Marktkapitalisierung, von {0}"
 
+msgid "Skills"
+msgstr ""
+
 msgid "Slippage"
 msgstr "Slippage"
 
@@ -5331,6 +5427,9 @@ msgstr "Markiere Werkzeuge in den Listen der Zeichenleiste mit einem Stern, und 
 
 msgid "Start"
 msgstr "Start"
+
+msgid "Start AI"
+msgstr ""
 
 msgid "Start Sold and Bought again from now"
 msgstr "Verkauft und Gekauft ab jetzt neu zählen"
@@ -5928,6 +6027,9 @@ msgstr "Trade-Analyse"
 msgid "Trading Sessions"
 msgstr "Handelssitzungen"
 
+msgid "Trading life"
+msgstr ""
+
 msgid "Trading pauses until the book is live"
 msgstr "Handel pausiert, bis das Orderbuch live ist"
 
@@ -5945,6 +6047,15 @@ msgstr "Trailing-Stop"
 
 msgid "Trailing twelve months. For the index: weighted by revenue"
 msgstr "Letzte zwölf Monate. Für den Index: nach Umsatz gewichtet"
+
+msgid "Train now"
+msgstr ""
+
+msgid "Training"
+msgstr ""
+
+msgid "Training runs a batch after a filled bar when auto-learn is on; the reward is log equity minus costs and drawdown."
+msgstr ""
 
 msgid "Trend"
 msgstr "Trend"
@@ -6269,6 +6380,12 @@ msgstr "Wartet zu diesem Kurs"
 
 msgid "Waiting for Windows"
 msgstr "Warte auf Windows"
+
+msgid "Waiting for a batch"
+msgstr ""
+
+msgid "Waiting for a closed bar"
+msgstr ""
 
 msgid "Waiting for the other device"
 msgstr "Warte auf das andere Gerät"
@@ -6737,6 +6854,9 @@ msgstr "{0} Kopie"
 
 msgid "{0} days"
 msgstr "{0} Tage"
+
+msgid "{0} decisions · {1} opens · {2} holds · {3} rejected"
+msgstr ""
 
 msgid "{0} h {1} min"
 msgstr "{0} Std. {1} Min."

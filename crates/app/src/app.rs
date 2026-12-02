@@ -90,6 +90,8 @@ pub struct App {
     pub strategies: crate::strategy::Strategies,
     /// The paper trading account and its ticket.
     pub paper: crate::paper::Paper,
+    /// The AI Command Deck: HP/MP, skills, SAC decisions and its paper ledger.
+    pub ai_console: crate::ai_console::AiConsole,
     /// Alerts, their log and toasts.
     pub alerts: crate::alerts::Alerts,
     pub editor: crate::editor::Editor,
@@ -263,6 +265,8 @@ impl App {
         };
         let (watchlists, active_list) = App::load_watchlists(&store);
         let paper = crate::paper::Paper::load(&store);
+        let scripts_dir = folders.scripts.clone().unwrap_or_else(|| store.dir().join("scripts"));
+        let ai_console = crate::ai_console::AiConsole::load(&store, &scripts_dir);
         let alerts = crate::alerts::Alerts::load(
             &store,
             folders.scripts.clone().unwrap_or_else(|| store.dir().join("scripts")),
@@ -305,6 +309,7 @@ impl App {
             scripts: Vec::new(),
             strategies: Default::default(),
             paper,
+            ai_console,
             alerts,
             editor: Default::default(),
             screener: Default::default(),
@@ -550,6 +555,9 @@ impl App {
             } else if part == "screen" {
                 self.layout.tab = Some(crate::shell::Tab::Screener);
                 self.run_screener();
+            } else if part == "ai-deck" {
+                self.layout.tab = Some(crate::shell::Tab::Ai);
+                self.layout.panel_h = 340.0;
             } else if let Some(m) = part.strip_prefix("lab:") {
                 self.layout.tab = Some(crate::shell::Tab::Lab);
                 self.lab_autorun(m);
@@ -2554,6 +2562,7 @@ impl App {
         self.poll_overview(&ctx);
         self.claude_note_click(&ctx);
         self.shortcuts(&ctx);
+        self.poll_ai_console();
         self.shell(ui);
         self.drawing_bar(&ctx);
         self.favorite_toolbar(&ctx);

@@ -80,6 +80,9 @@ msgstr ""
 msgid "+DI"
 msgstr ""
 
+msgid "+{0} MP"
+msgstr ""
+
 msgid "-DI"
 msgstr ""
 
@@ -212,6 +215,9 @@ msgid "ADX"
 msgstr ""
 
 msgid "ADX Smoothing"
+msgstr ""
+
+msgid "AI Command Deck"
 msgstr ""
 
 msgid "AO"
@@ -367,6 +373,9 @@ msgid "Agent"
 msgstr ""
 
 msgid "Agent panel"
+msgstr ""
+
+msgid "Agent skills"
 msgstr ""
 
 msgid "Alert"
@@ -1170,7 +1179,13 @@ msgstr ""
 msgid "Clear history"
 msgstr ""
 
+msgid "Clear log"
+msgstr ""
+
 msgid "Clear price cache"
+msgstr ""
+
+msgid "Clear replay"
 msgstr ""
 
 msgid "Clear saved logos"
@@ -1510,6 +1525,9 @@ msgstr ""
 msgid "Create {0}"
 msgstr ""
 
+msgid "Critic {0} · actor {1} · alpha {2}"
+msgstr ""
+
 msgid "Cross"
 msgstr ""
 
@@ -1615,6 +1633,9 @@ msgstr ""
 msgid "December"
 msgstr ""
 
+msgid "Deck"
+msgstr ""
+
 msgid "Declined"
 msgstr ""
 
@@ -1694,6 +1715,9 @@ msgid "Deny"
 msgstr ""
 
 msgid "Depth"
+msgstr ""
+
+msgid "Describe how the agent should use the equipped skills"
 msgstr ""
 
 msgid "Detrended Price Oscillator"
@@ -1873,6 +1897,9 @@ msgstr ""
 msgid "Each drawing is one go; pick the tool again for the next."
 msgstr ""
 
+msgid "Each opening costs {0} MP"
+msgstr ""
+
 msgid "Each symbol's own"
 msgstr ""
 
@@ -1987,7 +2014,16 @@ msgstr ""
 msgid "Equal weight"
 msgstr ""
 
+msgid "Equipped {0} / {1}"
+msgstr ""
+
 msgid "Equity"
+msgstr ""
+
+msgid "Equity {0} USDT"
+msgstr ""
+
+msgid "Equity {0} · reward {1}"
 msgstr ""
 
 msgid "Eraser"
@@ -2061,6 +2097,9 @@ msgid "Export and import"
 msgstr ""
 
 msgid "Export: save the list of trades as a CSV file"
+msgstr ""
+
+msgid "Exported {0} records"
 msgstr ""
 
 msgid "Exported {when} · Opentern {0}"
@@ -2175,6 +2214,9 @@ msgstr ""
 msgid "Fixed range volume profile"
 msgstr ""
 
+msgid "Flat"
+msgstr ""
+
 msgid "Flat top/bottom"
 msgstr ""
 
@@ -2215,6 +2257,9 @@ msgstr ""
 msgid "Free-float market cap"
 msgstr ""
 
+msgid "Freeze HP"
+msgstr ""
+
 msgid "Fri"
 msgstr ""
 
@@ -2228,6 +2273,9 @@ msgid "From a file"
 msgstr ""
 
 msgid "From another device"
+msgstr ""
+
+msgid "Frozen {0} · exchange {1} HP = 1 MP"
 msgstr ""
 
 msgid "Full Moon"
@@ -2325,6 +2373,12 @@ msgid "Growth and margins"
 msgstr ""
 
 msgid "HOURS"
+msgstr ""
+
+msgid "HP"
+msgstr ""
+
+msgid "HP is the account equity minus frozen HP. MP only falls when an opening fills; losses never restore MP. Exchanging does not move money, it only locks HP."
 msgstr ""
 
 msgid "HV"
@@ -2734,6 +2788,9 @@ msgstr ""
 msgid "Last"
 msgstr ""
 
+msgid "Last decision"
+msgstr ""
+
 #, message
 msgid "Last rebalanced {0}."
 msgstr ""
@@ -2751,6 +2808,9 @@ msgid "Leading Span B"
 msgstr ""
 
 msgid "Leading Span B Length"
+msgstr ""
+
+msgid "Learn while trading"
 msgstr ""
 
 msgid "Least Squares Moving Average"
@@ -2783,6 +2843,12 @@ msgid "Length"
 msgstr ""
 
 msgid "Less than"
+msgstr ""
+
+msgid "Level"
+msgstr ""
+
+msgid "Level {0} · {1} EXP"
 msgstr ""
 
 msgid "Levels"
@@ -3068,6 +3134,9 @@ msgstr ""
 msgid "MINUTES"
 msgstr ""
 
+msgid "MP"
+msgstr ""
+
 msgid "MR"
 msgstr ""
 
@@ -3288,6 +3357,9 @@ msgid "Minutes"
 msgstr ""
 
 msgid "Model"
+msgstr ""
+
+msgid "Model saved"
 msgstr ""
 
 msgid "Modified Schiff"
@@ -3804,7 +3876,13 @@ msgstr ""
 msgid "Once per bar close"
 msgstr ""
 
+msgid "Online"
+msgstr ""
+
 msgid "Only once"
+msgstr ""
+
+msgid "Only the equipped skills' plots feed the state. Scripts stay Pine/TS/JS/Python and run in the normal engines."
 msgstr ""
 
 msgid "Opacity"
@@ -4078,7 +4156,13 @@ msgstr ""
 msgid "Pause"
 msgstr ""
 
+msgid "Pause AI"
+msgstr ""
+
 msgid "Pause alerts"
+msgstr ""
+
+msgid "Paused"
 msgstr ""
 
 msgid "Peace Memorial Day"
@@ -4616,6 +4700,9 @@ msgstr ""
 msgid "Replay"
 msgstr ""
 
+msgid "Replay cleared"
+msgstr ""
+
 #, message
 msgid "Replay: {a}"
 msgstr ""
@@ -4663,6 +4750,9 @@ msgid "Reset traded"
 msgstr ""
 
 msgid "Resize and maximize charts"
+msgstr ""
+
+msgid "Resources"
 msgstr ""
 
 msgid "Respect for the Aged Day"
@@ -4855,6 +4945,9 @@ msgid "Save indicator template"
 msgstr ""
 
 msgid "Save layout"
+msgstr ""
+
+msgid "Save model"
 msgstr ""
 
 msgid "Save template as"
@@ -5205,6 +5298,9 @@ msgstr ""
 msgid "Sized by market cap, from {0}"
 msgstr ""
 
+msgid "Skills"
+msgstr ""
+
 msgid "Slippage"
 msgstr ""
 
@@ -5330,6 +5426,9 @@ msgid "Star tools in the drawing toolbar's lists for a small bar over the chart.
 msgstr ""
 
 msgid "Start"
+msgstr ""
+
+msgid "Start AI"
 msgstr ""
 
 msgid "Start Sold and Bought again from now"
@@ -5928,6 +6027,9 @@ msgstr ""
 msgid "Trading Sessions"
 msgstr ""
 
+msgid "Trading life"
+msgstr ""
+
 msgid "Trading pauses until the book is live"
 msgstr ""
 
@@ -5944,6 +6046,15 @@ msgid "Trailing stop"
 msgstr ""
 
 msgid "Trailing twelve months. For the index: weighted by revenue"
+msgstr ""
+
+msgid "Train now"
+msgstr ""
+
+msgid "Training"
+msgstr ""
+
+msgid "Training runs a batch after a filled bar when auto-learn is on; the reward is log equity minus costs and drawdown."
 msgstr ""
 
 msgid "Trend"
@@ -6268,6 +6379,12 @@ msgid "Waiting at this price"
 msgstr ""
 
 msgid "Waiting for Windows"
+msgstr ""
+
+msgid "Waiting for a batch"
+msgstr ""
+
+msgid "Waiting for a closed bar"
 msgstr ""
 
 msgid "Waiting for the other device"
@@ -6736,6 +6853,9 @@ msgid "{0} copy"
 msgstr ""
 
 msgid "{0} days"
+msgstr ""
+
+msgid "{0} decisions · {1} opens · {2} holds · {3} rejected"
 msgstr ""
 
 msgid "{0} h {1} min"

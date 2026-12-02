@@ -104,10 +104,11 @@ pub enum Tab {
     Report,
     Lab,
     Paper,
+    Ai,
 }
 
 impl Tab {
-    pub const ALL: [Tab; 7] = [
+    pub const ALL: [Tab; 8] = [
         Tab::Screener,
         Tab::Seasonality,
         Tab::Indices,
@@ -115,6 +116,7 @@ impl Tab {
         Tab::Report,
         Tab::Lab,
         Tab::Paper,
+        Tab::Ai,
     ];
 
     pub fn title(self) -> &'static str {
@@ -126,6 +128,7 @@ impl Tab {
             Tab::Report => nt!("Strategy Report"),
             Tab::Lab => nt!("Strategy Lab"),
             Tab::Paper => nt!("Paper Trading"),
+            Tab::Ai => nt!("AI Command Deck"),
         }
     }
 }
@@ -1404,6 +1407,7 @@ impl App {
                     Tab::Report => self.report_tab(ui, t),
                     Tab::Lab => self.lab_tab(ui, t),
                     Tab::Paper => self.paper_tab(ui, t),
+                    Tab::Ai => self.ai_console_tab(ui, t),
                 }
             }
         }

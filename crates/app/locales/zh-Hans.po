@@ -80,6 +80,9 @@ msgstr "%Y年%-m月%-d日"
 msgid "+DI"
 msgstr ""
 
+msgid "+{0} MP"
+msgstr ""
+
 msgid "-DI"
 msgstr ""
 
@@ -213,6 +216,9 @@ msgstr ""
 
 msgid "ADX Smoothing"
 msgstr "ADX 平滑"
+
+msgid "AI Command Deck"
+msgstr ""
 
 msgid "AO"
 msgstr ""
@@ -368,6 +374,9 @@ msgstr "代理"
 
 msgid "Agent panel"
 msgstr "代理面板"
+
+msgid "Agent skills"
+msgstr "技能说明"
 
 msgid "Alert"
 msgstr "警报"
@@ -1170,8 +1179,14 @@ msgstr "全部清除？"
 msgid "Clear history"
 msgstr "清除历史"
 
+msgid "Clear log"
+msgstr ""
+
 msgid "Clear price cache"
 msgstr "清除价格缓存"
+
+msgid "Clear replay"
+msgstr "清空经验"
 
 msgid "Clear saved logos"
 msgstr "清除已保存的图标"
@@ -1510,6 +1525,9 @@ msgstr "创建警报"
 msgid "Create {0}"
 msgstr "创建 {0}"
 
+msgid "Critic {0} · actor {1} · alpha {2}"
+msgstr "Critic {0} · Actor {1} · Alpha {2}"
+
 msgid "Cross"
 msgstr "十字"
 
@@ -1615,6 +1633,9 @@ msgstr "12月"
 msgid "December"
 msgstr "十二月"
 
+msgid "Deck"
+msgstr ""
+
 msgid "Declined"
 msgstr "已拒绝"
 
@@ -1695,6 +1716,9 @@ msgstr "拒绝"
 
 msgid "Depth"
 msgstr "深度"
+
+msgid "Describe how the agent should use the equipped skills"
+msgstr ""
 
 msgid "Detrended Price Oscillator"
 msgstr "去趋势价格震荡指标"
@@ -1873,6 +1897,9 @@ msgstr ""
 msgid "Each drawing is one go; pick the tool again for the next."
 msgstr "每次只画一个；下一个请重新选择工具。"
 
+msgid "Each opening costs {0} MP"
+msgstr ""
+
 msgid "Each symbol's own"
 msgstr "各品种自身货币"
 
@@ -1987,8 +2014,17 @@ msgstr "等权"
 msgid "Equal weight"
 msgstr "等权重"
 
+msgid "Equipped {0} / {1}"
+msgstr "已装备 {0} / {1}"
+
 msgid "Equity"
 msgstr "权益"
+
+msgid "Equity {0} USDT"
+msgstr "权益 {0} USDT"
+
+msgid "Equity {0} · reward {1}"
+msgstr "权益 {0} · 回报 {1}"
 
 msgid "Eraser"
 msgstr "橡皮擦"
@@ -2062,6 +2098,9 @@ msgstr "导出与导入"
 
 msgid "Export: save the list of trades as a CSV file"
 msgstr "导出：将交易列表保存为 CSV 文件"
+
+msgid "Exported {0} records"
+msgstr "已导出 {0} 条记录"
 
 msgid "Exported {when} · Opentern {0}"
 msgstr "导出于 {when} · Opentern {0}"
@@ -2175,6 +2214,9 @@ msgstr "费雪变换"
 msgid "Fixed range volume profile"
 msgstr "固定范围成交量分布"
 
+msgid "Flat"
+msgstr "空仓"
+
 msgid "Flat top/bottom"
 msgstr "平顶/平底"
 
@@ -2215,6 +2257,9 @@ msgstr "免费实时价格 (IEX)。密钥：app.alpaca.markets → API keys。"
 msgid "Free-float market cap"
 msgstr "自由流通市值"
 
+msgid "Freeze HP"
+msgstr ""
+
 msgid "Fri"
 msgstr "周五"
 
@@ -2229,6 +2274,9 @@ msgstr "从文件"
 
 msgid "From another device"
 msgstr "从另一台设备"
+
+msgid "Frozen {0} · exchange {1} HP = 1 MP"
+msgstr ""
 
 msgid "Full Moon"
 msgstr "满月"
@@ -2326,6 +2374,12 @@ msgstr "增长与利润率"
 
 msgid "HOURS"
 msgstr "小时"
+
+msgid "HP"
+msgstr ""
+
+msgid "HP is the account equity minus frozen HP. MP only falls when an opening fills; losses never restore MP. Exchanging does not move money, it only locks HP."
+msgstr ""
 
 msgid "HV"
 msgstr ""
@@ -2734,6 +2788,9 @@ msgstr "最大盈利交易占总盈利 %"
 msgid "Last"
 msgstr "最新价"
 
+msgid "Last decision"
+msgstr "最近决策"
+
 #, message
 msgid "Last rebalanced {0}."
 msgstr "上次再平衡：{0}。"
@@ -2752,6 +2809,9 @@ msgstr "先行线 B"
 
 msgid "Leading Span B Length"
 msgstr "先行线 B 长度"
+
+msgid "Learn while trading"
+msgstr ""
 
 msgid "Least Squares Moving Average"
 msgstr "最小二乘移动平均线"
@@ -2784,6 +2844,12 @@ msgstr "长度"
 
 msgid "Less than"
 msgstr "小于"
+
+msgid "Level"
+msgstr "等级"
+
+msgid "Level {0} · {1} EXP"
+msgstr "等级 {0} · {1} EXP"
 
 msgid "Levels"
 msgstr "价位"
@@ -3068,6 +3134,9 @@ msgstr ""
 msgid "MINUTES"
 msgstr "分钟"
 
+msgid "MP"
+msgstr ""
+
 msgid "MR"
 msgstr ""
 
@@ -3289,6 +3358,9 @@ msgstr "分钟"
 
 msgid "Model"
 msgstr "模型"
+
+msgid "Model saved"
+msgstr "模型已保存"
 
 msgid "Modified Schiff"
 msgstr "改良希夫"
@@ -3804,8 +3876,14 @@ msgstr "每根 K 线一次"
 msgid "Once per bar close"
 msgstr "每根 K 线收盘一次"
 
+msgid "Online"
+msgstr "在线"
+
 msgid "Only once"
 msgstr "仅一次"
+
+msgid "Only the equipped skills' plots feed the state. Scripts stay Pine/TS/JS/Python and run in the normal engines."
+msgstr ""
 
 msgid "Opacity"
 msgstr "不透明度"
@@ -4078,8 +4156,14 @@ msgstr "形态"
 msgid "Pause"
 msgstr "暂停"
 
+msgid "Pause AI"
+msgstr "暂停 AI"
+
 msgid "Pause alerts"
 msgstr "暂停警报"
+
+msgid "Paused"
+msgstr "已暂停"
 
 msgid "Peace Memorial Day"
 msgstr "和平纪念日"
@@ -4616,6 +4700,9 @@ msgstr "替换并重启"
 msgid "Replay"
 msgstr "回放"
 
+msgid "Replay cleared"
+msgstr "经验已清空"
+
 #, message
 msgid "Replay: {a}"
 msgstr "回放：{a}"
@@ -4664,6 +4751,9 @@ msgstr "重置成交"
 
 msgid "Resize and maximize charts"
 msgstr "调整图表大小并最大化"
+
+msgid "Resources"
+msgstr "资源"
 
 msgid "Respect for the Aged Day"
 msgstr "敬老日"
@@ -4856,6 +4946,9 @@ msgstr "保存指标模板"
 
 msgid "Save layout"
 msgstr "保存布局"
+
+msgid "Save model"
+msgstr "保存模型"
 
 msgid "Save template as"
 msgstr "将模板另存为"
@@ -5205,6 +5298,9 @@ msgstr "按 24h 成交量定大小，来自 {0}"
 msgid "Sized by market cap, from {0}"
 msgstr "按市值定大小，来自 {0}"
 
+msgid "Skills"
+msgstr "技能"
+
 msgid "Slippage"
 msgstr "滑点"
 
@@ -5331,6 +5427,9 @@ msgstr "在绘图工具栏的列表中为工具加星，它们就会出现在图
 
 msgid "Start"
 msgstr "起点"
+
+msgid "Start AI"
+msgstr "启动 AI"
 
 msgid "Start Sold and Bought again from now"
 msgstr "从现在起重新统计卖出和买入"
@@ -5928,6 +6027,9 @@ msgstr "交易分析"
 msgid "Trading Sessions"
 msgstr "交易时段"
 
+msgid "Trading life"
+msgstr "交易生命"
+
 msgid "Trading pauses until the book is live"
 msgstr "订单簿实时之前暂停交易"
 
@@ -5945,6 +6047,15 @@ msgstr "跟踪止损"
 
 msgid "Trailing twelve months. For the index: weighted by revenue"
 msgstr "过去十二个月。指数：按营收加权"
+
+msgid "Train now"
+msgstr "立即改进"
+
+msgid "Training"
+msgstr ""
+
+msgid "Training runs a batch after a filled bar when auto-learn is on; the reward is log equity minus costs and drawdown."
+msgstr ""
 
 msgid "Trend"
 msgstr "趋势"
@@ -6269,6 +6380,12 @@ msgstr "在此价位等待"
 
 msgid "Waiting for Windows"
 msgstr "正在等待 Windows"
+
+msgid "Waiting for a batch"
+msgstr ""
+
+msgid "Waiting for a closed bar"
+msgstr "等待下一根收盘 K 线"
 
 msgid "Waiting for the other device"
 msgstr "正在等待另一台设备"
@@ -6737,6 +6854,9 @@ msgstr "{0} 副本"
 
 msgid "{0} days"
 msgstr "{0} 天"
+
+msgid "{0} decisions · {1} opens · {2} holds · {3} rejected"
+msgstr "{0} 决策 · {1} 开仓 · {2} 持有 · {3} 拒绝"
 
 msgid "{0} h {1} min"
 msgstr "{0} 小时 {1} 分"
