@@ -3,7 +3,7 @@
 pub const ACTION_DIM: usize = 5;
 
 /// Raw actor output (each already tanh-squashed to [-1, 1]).
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct Action {
     /// Negative sells, positive buys; near zero is a hold.
     pub direction: f32,
@@ -15,7 +15,7 @@ pub struct Action {
     pub take_profit: f32,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Side {
     Long,
     Short,
@@ -30,7 +30,7 @@ impl Side {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum CloseReason {
     Manual,
     Stop,

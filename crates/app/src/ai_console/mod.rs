@@ -5,15 +5,16 @@
 //! for an action, lets the HP/MP + risk gate decide, and executes the result in
 //! an independent paper account. Every step is traced in the decision log.
 
+use std::collections::VecDeque;
 use std::path::PathBuf;
 use std::time::Instant;
 
 use opentern_ai::action::{Action, Side};
 use opentern_ai::config::Config;
 use opentern_ai::learning::Learner;
-use opentern_ai::paper::{PaperAccount, PaperConfig};
+use opentern_ai::paper::{PaperAccount, PaperConfig, Position, Trade};
 use opentern_ai::reward::{RewardConfig, StepOutcome, reward};
-use opentern_ai::sac::Transition;
+use opentern_ai::sac::{Agent, Transition};
 use opentern_ai::snapshot::{ChartSnapshot, IndicatorSnapshot, PlotSnapshot};
 use opentern_ai::state::{AccountView, BehaviorView, StateBuilder};
 use serde::{Deserialize, Serialize};
@@ -24,12 +25,14 @@ use self::decision::{DecisionLog, DecisionRecord, LogKind};
 use self::guard::{Gate, Rejection};
 use self::resource::{ExchangeError, ResourceConfig, Resources};
 use self::skills::SkillRegistry;
+use self::trainer::Trainer;
 
 pub mod decision;
 pub mod guard;
 mod panel;
 pub mod resource;
 pub mod skills;
+mod trainer;
 
 pub const KEY: &str = "ai_console";
 
@@ -73,6 +76,37 @@ struct Saved {
     paper_realized: Option<f64>,
     #[serde(default)]
     paper_peak: Option<f64>,
+    /// The open position and trade history, so the console resumes where it was.
+    #[serde(default)]
+    position: Option<Position>,
+    #[serde(default)]
+    trades: Vec<Trade>,
+    #[serde(default)]
+    wins: u32,
+    #[serde(default)]
+    losses: u32,
+    #[serde(default)]
+    consecutive_losses: u32,
+    #[serde(default)]
+    last_result: f32,
+    #[serde(default)]
+    fees_paid: f64,
+    #[serde(default)]
+    funding_paid: f64,
+    #[serde(default)]
+    drawdown: f32,
+    #[serde(default)]
+    last_action: Option<Action>,
+    #[serde(default)]
+    last_bar: i64,
+    #[serde(default)]
+    chart_label: String,
+    #[serde(default = "default_exchange_hp")]
+    exchange_hp: f64,
+}
+
+fn default_exchange_hp() -> f64 {
+    100.0
 }
 
 impl Default for Saved {
@@ -91,6 +125,19 @@ impl Default for Saved {
             paper_balance: None,
             paper_realized: None,
             paper_peak: None,
+            position: None,
+            trades: Vec::new(),
+            wins: 0,
+            losses: 0,
+            consecutive_losses: 0,
+            last_result: 0.0,
+            fees_paid: 0.0,
+            funding_paid: 0.0,
+            drawdown: 0.0,
+            last_action: None,
+            last_bar: 0,
+            chart_label: String::new(),
+            exchange_hp: 100.0,
         }
     }
 }
@@ -112,6 +159,15 @@ pub struct AiConsole {
     pub learner: Learner,
     pub log: DecisionLog,
     pub auto_train: bool,
+    /// Background candidate trainer (started on the first round).
+    pub trainer: Option<Trainer>,
+    pub training: bool,
+    validation: VecDeque<Transition>,
+    pending_validation: Vec<Transition>,
+    seen_transitions: u64,
+    rejections: u32,
+    pub live_loss: f32,
+    pub candidate_loss: f32,
     pub model_path: PathBuf,
     pub log_path: PathBuf,
     pub exp: u64,
@@ -126,6 +182,8 @@ pub struct AiConsole {
     pub dirty: bool,
     /// HP the Deck's exchange box holds before the button is pressed.
     pub exchange_hp: f64,
+    /// The chart the console last traded (symbol · timeframe), for the UI.
+    pub chart_label: String,
 }
 
 impl AiConsole {
@@ -162,10 +220,23 @@ impl AiConsole {
             paper.peak = p.max(paper.balance);
             paper.drawdown = (((paper.peak - paper.balance) / paper.peak.max(1e-9)).clamp(0.0, 1.0)) as f32;
         }
+        paper.position = saved.position.clone();
+        paper.trades = saved.trades.clone();
+        paper.wins = saved.wins;
+        paper.losses = saved.losses;
+        paper.consecutive_losses = saved.consecutive_losses;
+        paper.last_result = saved.last_result;
+        paper.fees_paid = saved.fees_paid;
+        paper.funding_paid = saved.funding_paid;
+        if saved.drawdown > 0.0 {
+            paper.drawdown = saved.drawdown;
+        }
         let mut log = DecisionLog::default();
         log.load(&log_path);
+        let last_decision = log.records.back().cloned();
         AiConsole {
-            exchange_hp: 100.0,
+            exchange_hp: saved.exchange_hp,
+            chart_label: saved.chart_label.clone(),
             gate: Gate::default(),
             resources: saved.resources,
             skills,
@@ -178,15 +249,23 @@ impl AiConsole {
             learner,
             log,
             auto_train: saved.auto_train,
+            trainer: None,
+            training: false,
+            validation: VecDeque::new(),
+            pending_validation: Vec::new(),
+            seen_transitions: 0,
+            rejections: 0,
+            live_loss: f32::NAN,
+            candidate_loss: f32::NAN,
             model_path,
             log_path,
             exp: saved.exp,
             level: saved.level.max(1),
             model_version: saved.model_version.max(1),
-            last_bar: 0,
-            last_decision: None,
+            last_bar: saved.last_bar.max(last_decision.as_ref().map_or(0, |r| r.bar_time)),
+            last_decision,
             last_state_summary: String::new(),
-            last_action: None,
+            last_action: saved.last_action,
             last_train: None,
             status: String::new(),
             dirty: false,
@@ -208,6 +287,19 @@ impl AiConsole {
             paper_balance: Some(self.paper.balance),
             paper_realized: Some(self.paper.realized),
             paper_peak: Some(self.paper.peak),
+            position: self.paper.position.clone(),
+            trades: self.paper.trades.clone(),
+            wins: self.paper.wins,
+            losses: self.paper.losses,
+            consecutive_losses: self.paper.consecutive_losses,
+            last_result: self.paper.last_result,
+            fees_paid: self.paper.fees_paid,
+            funding_paid: self.paper.funding_paid,
+            drawdown: self.paper.drawdown,
+            last_action: self.last_action.clone(),
+            last_bar: self.last_bar,
+            chart_label: self.chart_label.clone(),
+            exchange_hp: self.exchange_hp,
         };
         match serde_json::to_string(&saved) {
             Ok(json) => {
@@ -217,7 +309,6 @@ impl AiConsole {
             }
             Err(e) => crate::diag::crumb(format!("couldn't encode the AI console: {e}")),
         }
-        self.save_model();
         let _ = self.log.export(&self.log_path);
         self.dirty = false;
     }
@@ -259,6 +350,12 @@ impl AiConsole {
         self.last_action = None;
         self.exp = 0;
         self.level = 1;
+        self.validation.clear();
+        self.pending_validation.clear();
+        self.seen_transitions = 0;
+        self.rejections = 0;
+        self.trainer = None;
+        self.training = false;
         self.status = "Account reset".into();
         self.dirty = true;
     }
@@ -288,6 +385,8 @@ impl AiConsole {
         let before_fees = self.paper.fees_paid + self.paper.funding_paid;
         let before_eq = self.paper.equity(price);
         let before_side = self.paper.position.as_ref().map(|p| p.side);
+        let before_trades = self.paper.trades.len();
+        let before_position = self.paper.position.clone();
         let mut traded = false;
         let mut liquidated = false;
 
@@ -435,21 +534,27 @@ impl AiConsole {
             },
             &RewardConfig::default(),
         );
-        self.learner.observe(Transition {
+        let transition = Transition {
             state,
             action: action_vec,
             reward,
             next_state,
             done: false,
-        });
+        };
+        // Every tenth experience is held out for candidate validation.
+        self.seen_transitions += 1;
+        if self.seen_transitions.is_multiple_of(10) {
+            self.validation.push_back(transition);
+            while self.validation.len() > 256 {
+                self.validation.pop_front();
+            }
+        } else {
+            self.learner.observe(transition);
+        }
         self.exp += 1;
         self.level = 1 + (self.exp / 100) as u32;
-        if self.auto_train && self.learner.ready() {
-            let stats = self.learner.train_once();
-            if stats.is_some() {
-                self.last_train = stats;
-                self.model_version = self.model_version.max(1 + (self.learner.updates / 50) as u32);
-            }
+        if self.auto_train {
+            self.request_training();
         }
         let mut exec_record = DecisionRecord::new(LogKind::Exec, chart.timestamp, "");
         exec_record.execution = execution.to_string();
@@ -482,7 +587,13 @@ impl AiConsole {
             after_eq, after.available_hp, after.initial_hp, after.mp
         );
         self.status = if sampled { "Learning".into() } else { String::new() };
-        if self.exp.is_multiple_of(20) {
+        self.chart_label = format!("{} · {}", chart.symbol, chart.timeframe);
+        let position_moved = match (&before_position, &self.paper.position) {
+            (None, None) => false,
+            (Some(a), Some(b)) => a.side != b.side || a.qty != b.qty || a.entry != b.entry || a.margin != b.margin,
+            _ => true,
+        };
+        if position_moved || self.paper.trades.len() != before_trades || self.exp.is_multiple_of(20) {
             self.dirty = true;
         }
     }
@@ -503,15 +614,85 @@ impl AiConsole {
         }
     }
 
-    pub fn train_now(&mut self) -> bool {
-        if let Some(stats) = self.learner.train_once() {
-            self.last_train = Some(stats);
-            self.model_version = self.model_version.max(1 + (self.learner.updates / 50) as u32);
-            self.dirty = true;
+    /// Queue one background candidate update when there is a batch and a
+    /// validation set. Never blocks the frame.
+    pub fn request_training(&mut self) -> bool {
+        if self.training {
+            return false;
+        }
+        if self.learner.replay.len() < self.learner.cfg.batch_size || self.validation.len() < 8 {
+            return false;
+        }
+        let batch = self.learner.replay.sample(self.learner.cfg.batch_size);
+        let validation: Vec<Transition> = self.validation.iter().rev().take(32).rev().cloned().collect();
+        self.pending_validation = validation.clone();
+        if self.trainer.is_none() {
+            let live = self.learner.agent.to_bytes();
+            self.trainer = Some(Trainer::spawn(&self.learner.cfg, &live));
+        }
+        let Some(trainer) = self.trainer.as_mut() else {
+            return false;
+        };
+        if trainer.train(batch, validation) {
+            self.training = true;
             true
         } else {
             false
         }
+    }
+
+    /// Collect a finished candidate and swap it in only when its held-out TD
+    /// loss is lower than the live model's. Called every frame.
+    pub fn poll_training(&mut self) {
+        let report = {
+            let Some(trainer) = self.trainer.as_mut() else {
+                return;
+            };
+            let Some(report) = trainer.poll() else {
+                return;
+            };
+            report
+        };
+        self.training = false;
+        self.candidate_loss = report.candidate_loss;
+        self.live_loss = self.learner.agent.td_loss(&self.pending_validation);
+        self.last_train = Some(report.stats);
+        let better = report.candidate_loss.is_finite()
+            && self.live_loss.is_finite()
+            && report.candidate_loss < self.live_loss * 0.98;
+        if better {
+            if let Some(agent) = Agent::from_bytes(self.learner.cfg.clone(), &report.weights) {
+                self.learner.agent = agent;
+                self.model_version += 1;
+                self.rejections = 0;
+                self.dirty = true;
+                self.save_model();
+                self.status = format!("Candidate accepted (v{})", self.model_version);
+            }
+        } else {
+            self.rejections += 1;
+            if self.rejections >= 20 {
+                let live = self.learner.agent.to_bytes();
+                if let Some(trainer) = self.trainer.as_mut() {
+                    trainer.adopt(live);
+                }
+                self.rejections = 0;
+            }
+        }
+    }
+
+    pub fn clear_replay_data(&mut self) {
+        self.learner.replay.clear();
+        self.validation.clear();
+        self.pending_validation.clear();
+        self.seen_transitions = 0;
+        self.rejections = 0;
+        self.training = false;
+        self.dirty = true;
+    }
+
+    pub fn train_now(&mut self) -> bool {
+        self.request_training()
     }
 
     pub fn export_log(&mut self) -> std::io::Result<usize> {
@@ -583,6 +764,7 @@ impl crate::app::App {
     /// Called once a frame: one decision on a new closed bar of the active
     /// chart, then the console's own persistence when it changed.
     pub(crate) fn poll_ai_console(&mut self) {
+        self.ai_console.poll_training();
         if self.ai_console.running {
             let snap = snapshot(&self.chart);
             self.ai_console.step(&snap);
@@ -627,6 +809,72 @@ mod tests {
         let first = d.app.ai_console.log.decisions;
         d.app.ai_console.step(&snap);
         assert_eq!(d.app.ai_console.log.decisions, first, "one decision per bar");
+    }
+
+    #[test]
+    fn console_state_survives_a_reload() {
+        use opentern_ai::action::{Action, CloseReason, Side};
+        use opentern_ai::paper::{Position, Trade};
+        let dir = std::env::temp_dir().join(format!("opentern-console-store-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let mut store = opentern_core::Store::open(&dir).unwrap();
+        let scripts = dir.join("scripts");
+        let mut c = AiConsole::load(&store, &scripts);
+        c.resources.frozen_hp = 200.0;
+        c.resources.mp = 50.0;
+        c.paper.balance = 1050.0;
+        c.paper.peak = 1100.0;
+        c.paper.position = Some(Position {
+            side: Side::Short,
+            qty: 0.5,
+            entry: 100.0,
+            leverage: 5.0,
+            margin: 10.0,
+            stop: 102.0,
+            take_profit: 96.0,
+            opened_at: 42,
+        });
+        c.paper.trades.push(Trade {
+            side: Side::Long,
+            qty: 1.0,
+            entry: 90.0,
+            exit: 91.0,
+            pnl: 1.0,
+            fees: 0.1,
+            reason: CloseReason::TakeProfit,
+            opened_at: 1,
+            closed_at: 2,
+        });
+        c.paper.wins = 1;
+        c.last_action = Some(Action {
+            direction: 0.8,
+            position: 0.2,
+            leverage: 0.5,
+            stop: 0.1,
+            take_profit: 0.2,
+        });
+        c.last_bar = 123;
+        c.chart_label = "BTCUSDT · 5m".into();
+        c.model_version = 4;
+        c.exp = 150;
+        c.level = 2;
+        c.agent_skills = "my brief".into();
+        c.save(&mut store);
+        let reloaded = AiConsole::load(&store, &scripts);
+        assert_eq!(reloaded.resources.frozen_hp, 200.0);
+        assert_eq!(reloaded.resources.mp, 50.0);
+        assert_eq!(reloaded.paper.balance, 1050.0);
+        let p = reloaded.paper.position.expect("position restored");
+        assert_eq!(p.side, Side::Short);
+        assert_eq!(p.opened_at, 42);
+        assert_eq!(reloaded.paper.trades.len(), 1);
+        assert_eq!(reloaded.last_action.unwrap().direction, 0.8);
+        assert_eq!(reloaded.last_bar, 123);
+        assert_eq!(reloaded.model_version, 4);
+        assert_eq!(reloaded.exp, 150);
+        assert_eq!(reloaded.agent_skills, "my brief");
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

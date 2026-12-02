@@ -29,7 +29,7 @@ impl Default for PaperConfig {
     }
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Position {
     pub side: Side,
     pub qty: f64,
@@ -41,7 +41,7 @@ pub struct Position {
     pub opened_at: i64,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Trade {
     pub side: Side,
     pub qty: f64,

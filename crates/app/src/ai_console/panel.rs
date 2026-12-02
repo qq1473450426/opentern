@@ -354,15 +354,29 @@ fn log(ui: &mut Ui, t: &Theme, c: &mut AiConsole) {
 }
 
 fn training(ui: &mut Ui, t: &Theme, c: &mut AiConsole) {
+    let updates = c.trainer.as_ref().map_or(0, |t| t.updates);
     ui.horizontal(|ui| {
         stat(ui, t, tr("Replay"), format!("{}", c.learner.replay.len()));
         ui.add_space(12.0);
-        stat(ui, t, tr("Updates"), format!("{}", c.learner.updates));
+        stat(ui, t, tr("Updates"), format!("{updates}"));
         ui.add_space(12.0);
         stat(ui, t, tr("Level"), format!("{}", c.level));
         ui.add_space(12.0);
         stat(ui, t, tr("Model"), format!("v{}", c.model_version));
     });
+    if c.live_loss.is_finite() || c.candidate_loss.is_finite() {
+        let live = if c.live_loss.is_finite() { c.live_loss } else { 0.0 };
+        let cand = if c.candidate_loss.is_finite() {
+            c.candidate_loss
+        } else {
+            0.0
+        };
+        ui.label(
+            RichText::new(trf!("Live loss {:.4} · candidate {:.4}", live, cand))
+                .font(theme::regular(11.0))
+                .color(t.text2),
+        );
+    }
     if let Some(s) = &c.last_train {
         ui.label(
             RichText::new(trf!(
@@ -375,6 +389,13 @@ fn training(ui: &mut Ui, t: &Theme, c: &mut AiConsole) {
             .color(t.text2),
         );
     }
+    if c.training {
+        ui.label(
+            RichText::new(tr("Training in the background"))
+                .font(theme::regular(11.0))
+                .color(t.text3),
+        );
+    }
     ui.add_space(6.0);
     let mut auto = c.auto_train;
     if widgets::checkbox(ui, &mut auto, tr("Learn while trading")).changed() {
@@ -382,8 +403,7 @@ fn training(ui: &mut Ui, t: &Theme, c: &mut AiConsole) {
         c.dirty = true;
     }
     ui.horizontal(|ui| {
-        if widgets::button(ui, Kind::Primary, c.learner.ready(), Some(ph::PLAY), tr("Train now")).clicked()
-            && !c.train_now()
+        if widgets::button(ui, Kind::Primary, !c.training, Some(ph::PLAY), tr("Train now")).clicked() && !c.train_now()
         {
             c.status = tr("Waiting for a batch").into();
         }
@@ -392,14 +412,13 @@ fn training(ui: &mut Ui, t: &Theme, c: &mut AiConsole) {
             c.status = tr("Model saved").into();
         }
         if widgets::button(ui, Kind::Secondary, true, Some(ph::TRASH), tr("Clear replay")).clicked() {
-            c.learner.replay.clear();
+            c.clear_replay_data();
             c.status = tr("Replay cleared").into();
-            c.dirty = true;
         }
     });
     ui.add_space(6.0);
     ui.label(
-        RichText::new(tr("Training runs a batch after a filled bar when auto-learn is on; the reward is log equity minus costs and drawdown."))
+        RichText::new(tr("Training runs a candidate on a background thread; it replaces the live model only when its validation loss is lower."))
             .font(theme::regular(11.0))
             .color(t.text3),
     );

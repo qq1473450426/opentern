@@ -2932,6 +2932,9 @@ msgstr "आपकी स्क्रिप्ट दिखाईं"
 msgid "Live"
 msgstr "लाइव"
 
+msgid "Live loss {0} · candidate {1}"
+msgstr ""
+
 msgid "Ln {line}, Col {col}      Spaces: {0}      UTF-8      {1}"
 msgstr "पंक्ति {line}, स्तंभ {col}      स्पेस: {0}      UTF-8      {1}"
 
@@ -6054,7 +6057,10 @@ msgstr ""
 msgid "Training"
 msgstr ""
 
-msgid "Training runs a batch after a filled bar when auto-learn is on; the reward is log equity minus costs and drawdown."
+msgid "Training in the background"
+msgstr ""
+
+msgid "Training runs a candidate on a background thread; it replaces the live model only when its validation loss is lower."
 msgstr ""
 
 msgid "Trend"
