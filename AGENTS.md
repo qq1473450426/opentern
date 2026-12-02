@@ -32,6 +32,7 @@ refers to a section of `docs/design.md`.
 | `docs/notes/transfer-security.md` | Export and import, device handoff, untrusted-input rules, fuzzing, cargo-deny |
 | `docs/notes/i18n.md` | Languages: how text is translated, catalogs, fonts, adding a text or a language |
 | `docs/notes/release.md` | CI and packaging, website and screenshots, the release checklist |
+| `docs/notes/ai-deck.md` | AI Command Deck: HP/MP resources, skills, SAC gate, paper ledger, decision log and training |
 | `docs/indicators.md`, `docs/ta-semantics.md`, `docs/metrics.md`, `docs/scripting.md`, `docs/ui-backlog.md`, `docs/ideas.md` | Built-in status, `ta.*` semantics, report formulas, the script API, UI backlog, future ideas |
 | `CHANGELOG.md` | Release history |
 

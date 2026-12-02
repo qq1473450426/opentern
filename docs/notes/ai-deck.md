@@ -1,0 +1,85 @@
+# Notes: the AI Command Deck (game-ified local SAC trader)
+
+The bottom console that turns the local SAC agent into a character with life (HP),
+energy (MP), skills, a decision trace and a training centre. It reuses the app's
+charts, Pine/built-in studies and an independent paper account; nothing here places a
+real order.
+
+## What it is
+
+- **Bottom panel, tab "AI Command Deck".** The normal bottom panel (resizable, and
+  maximizable with its own button) gains the tab. It is not a separate window.
+- **One chart per console.** The active chart is the one read and traded; the state
+  builder gets that chart's recent bars and the equipped skills' plots.
+- **HP** is the account equity minus frozen HP (the paper ledger's equity, with the
+  frozen budget excluded). **MP** is the number of opening slots left. They are
+  separate ledgers: a loss lowers HP through equity and never MP; an opening lowers MP
+  only when it fills.
+- **Frozen HP** is a budget lock, not a transfer. The default is 10 HP = 1 MP; freezing
+  does not move money. Every exchange checks the freeze cap, the money actually
+  available, the minimum reserve, and that MP would not pass its maximum.
+- **Skills** are the built-in indicators plus the scripts under the scripts folder
+  (skills/ or next to the scripts), with an optional manifest.json or SKILL.md
+  frontmatter (id, name, version, category, language, outputs, warmup_bars, close_only,
+  permissions, script). Up to eight are equipped; only their plots go into the state
+  (with none equipped, every visible indicator does, so a fresh console can trade).
+- **Agent skills** is a free-text brief persisted with the console. It is shown to the
+  user and logged; it is not sent to an LLM (there is no LLM in this version).
+- **Trade gate** (ai_console/guard.rs): opening needs HP > 0, MP > 0, and the
+  opentern_ai::risk checks (leverage, margin, max drawdown, stop inside the
+  liquidation distance). A protective exit runs before the gate; an open position may
+  still be closed or stopped when both HP and MP are empty (close-only). A NaN action
+  refuses opening.
+- **Paper ledger** (opentern_ai::paper): independent $1000 default, market fill at the
+  closed bar's close, fees, slippage, funding, leverage, margin, stop/take-profit and
+  liquidation. The app's own Paper Trading panel is untouched.
+- **Decision log**: INPUT, SKILL, SAC, RISK, EXEC and TRAIN records with bar time,
+  action, confidence proxy (not a probability), gate result, execution, latency, reward
+  and equity. The latest 500 are in memory and exported as JSON Lines to
+  <workspace>/ai/decisions.jsonl; they are loaded back at launch.
+- **Training**: the opentern_ai replay buffer and learner. Every transition adds one
+  EXP; level = 1 + EXP/100. Auto-learn trains one batch after a decision when the
+  buffer has a batch; the Training tab can train once, save the model
+  (<workspace>/ai/model.bin), and clear the replay. Model version follows the update
+  count. Rewards are log equity change minus drawdown/cost/trade/liquidation penalties.
+
+## Persistence
+
+Settings, resources (frozen HP/MP), equipped skill ids, the Agent Skills text, EXP,
+level, model version and the paper balance/realized/peak are saved in the workspace
+setting ai_console. The model and log are files under <workspace>/ai/. An open
+position is not restored; the account comes back at the saved balance (HP therefore
+follows the saved equity) with no position.
+
+## Limits (read before changing)
+
+- One console/one chart. Multi-agent or per-chart simultaneous traders are not built.
+- Market fills at the bar close only; there are no limit orders in this iteration, so
+  "an unfilled order does not spend MP" is vacuous here.
+- Training runs on the UI thread, one batch after a decision (closed bars are slow, but
+  a large batch would still hitch the frame). The backup branch's background trainer
+  has not been ported to this console yet.
+- No LLM explainer and no external model; the confidence shown is a UI proxy from the
+  action, not a calibrated probability. No promise that the agent makes money.
+- Skills provide data; they never send orders. The gate and the paper account are the
+  only paths that can change the ledger.
+- A skill whose script version changes is not protocol-validated yet; the manifest
+  fields are parsed, but version negotiation is future work.
+- Restart restores the ledger balance and HP/MP/frozen, but not an open position.
+- Everything is local; no telemetry or cloud calls.
+
+## Tests
+
+- ai_console/resource.rs: HP/equity/frozen, MP cost on fill only, exchange math and
+  refusals (over cap, over equity, reserve, MP full), empty HP/MP.
+- guard.rs: HP/MP block, close-only when empty, drawdown, NaN.
+- skills.rs: manifest/SKILL.md parsing, script fallback, eight-skill cap,
+  equipped-only snapshot filter.
+- decision.rs: counters, export, ring cap.
+- mod.rs console tests: the bottom tab draws, one decision per new bar, MP 0 cannot
+  open. Run:
+  cargo test -p opentern --bin opentern ai_console
+  cargo test -p opentern-ai
+- The ten checks from the design map to these tests plus the acceptance notes above;
+  "restart" is covered by the saved ledger/resources, but was not exercised as a full
+  app-restart test.
