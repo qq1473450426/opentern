@@ -1,0 +1,16 @@
+[package]
+name = "opentern-ai"
+description = "A local SAC trading agent for Opentern: state, action, risk, paper trading and learning"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+serde = { version = "1.0.229", features = ["derive"] }
+
+[dev-dependencies]
+serde_json = "1.0.151"
