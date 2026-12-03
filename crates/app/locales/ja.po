@@ -1633,7 +1633,7 @@ msgstr "12月"
 msgid "December"
 msgstr "12月"
 
-msgid "Deck"
+msgid "Decisions"
 msgstr ""
 
 msgid "Declined"
@@ -1717,7 +1717,7 @@ msgstr "拒否"
 msgid "Depth"
 msgstr "板"
 
-msgid "Describe how the agent should use the equipped skills"
+msgid "Describe how the agent should use the indicators"
 msgstr ""
 
 msgid "Detrended Price Oscillator"
@@ -2013,9 +2013,6 @@ msgstr "均等"
 
 msgid "Equal weight"
 msgstr "均等ウェイト"
-
-msgid "Equipped {0} / {1}"
-msgstr ""
 
 msgid "Equity"
 msgstr "資産"
@@ -2402,6 +2399,9 @@ msgstr "重いスクリプトでアプリが止まらない"
 msgid "Heikin Ashi"
 msgstr "平均足"
 
+msgid "Held"
+msgstr ""
+
 msgid "Hidden"
 msgstr "非表示"
 
@@ -2506,6 +2506,9 @@ msgstr "価格が200日平均からどれだけ離れているか"
 
 msgid "How far the price is above or below its 50-day average"
 msgstr "価格が50日平均からどれだけ離れているか"
+
+msgid "How the model should read this indicator"
+msgstr ""
 
 msgid "Hull Moving Average"
 msgstr "ハル移動平均"
@@ -3644,6 +3647,9 @@ msgstr "この市場の企業ファンダメンタルズはありません。"
 msgid "No daily history for this symbol."
 msgstr "この銘柄の日足履歴はありません。"
 
+msgid "No decisions yet"
+msgstr ""
+
 msgid "No favorites yet"
 msgstr "お気に入りはまだありません"
 
@@ -3885,7 +3891,7 @@ msgstr ""
 msgid "Only once"
 msgstr "1回のみ"
 
-msgid "Only the equipped skills' plots feed the state. Scripts stay Pine/TS/JS/Python and run in the normal engines."
+msgid "Only this timeframe's bars and the indicators below are fed to the model; the chart's own studies are ignored."
 msgstr ""
 
 msgid "Opacity"
@@ -3937,6 +3943,9 @@ msgstr "{0}をエディターで開く"
 
 msgid "Open, high, low and close values"
 msgstr "始値、高値、安値、終値"
+
+msgid "Opened"
+msgstr ""
 
 msgid "Opened Order flow"
 msgstr "オーダーフローを開いた"
@@ -4107,6 +4116,9 @@ msgstr "デモ口座 {k}"
 
 msgid "Paper accounts"
 msgstr "デモ口座"
+
+msgid "Paper fills"
+msgstr ""
 
 msgid "Paper trading"
 msgstr "デモ取引"
@@ -4603,6 +4615,9 @@ msgstr "回帰トレンド、ヘッドアンドショルダー、ABCD、エリ�
 
 msgid "Regular"
 msgstr "標準"
+
+msgid "Rejected"
+msgstr ""
 
 msgid "Rel volume"
 msgstr "相対出来高"
@@ -5301,9 +5316,6 @@ msgstr "24時間出来高による大きさ、{0}"
 msgid "Sized by market cap, from {0}"
 msgstr "時価総額による大きさ、{0}"
 
-msgid "Skills"
-msgstr ""
-
 msgid "Slippage"
 msgstr "スリッページ"
 
@@ -5803,6 +5815,9 @@ msgstr "接続が切れました。コードはまだ有効です。"
 msgid "The connection dropped. Try again."
 msgstr "接続が切れました。もう一度お試しください。"
 
+msgid "The console resamples the chart's bars to this timeframe. Chart = follow the chart. A lower timeframe than the chart's cannot be built from it."
+msgstr ""
+
 #, message
 msgid "The data service answered with an error ({c})."
 msgstr "データサービスがエラーを返しました ({c})。"
@@ -6052,9 +6067,6 @@ msgid "Trailing twelve months. For the index: weighted by revenue"
 msgstr "直近12か月。指数では売上高で加重"
 
 msgid "Train now"
-msgstr ""
-
-msgid "Training"
 msgstr ""
 
 msgid "Training in the background"
@@ -6323,6 +6335,9 @@ msgstr "バリューエリア出来高 %"
 
 msgid "Values"
 msgstr "値"
+
+msgid "Values are computed by the console from OHLCV, not read from the chart. At most 16 plots are used; a note is guidance and is written into the decision trace."
+msgstr ""
 
 msgid "Vert grid lines"
 msgstr "縦グリッド線"
@@ -6867,6 +6882,9 @@ msgstr ""
 msgid "{0} h {1} min"
 msgstr "{0}時間{1}分"
 
+msgid "{0} has its own model, paper account, HP/MP and log. Switch the chart's symbol to train another."
+msgstr ""
+
 #, message
 msgid "{0} has no values to try."
 msgstr "{0}に試す値がありません。"
@@ -6887,11 +6905,17 @@ msgstr "他 {0} 件"
 msgid "{0} more trades"
 msgstr "他 {0} 件のトレード"
 
+msgid "{0} of 16 plots used. The note is kept with the setup and the symbol's model."
+msgstr ""
+
 msgid "{0} per contract"
 msgstr "1枚あたり {0}"
 
 msgid "{0} per order"
 msgstr "注文あたり {0}"
+
+msgid "{0} plot(s)"
+msgstr ""
 
 #, message
 msgid "{0} runs in {took}."

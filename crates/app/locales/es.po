@@ -1633,7 +1633,7 @@ msgstr "dic"
 msgid "December"
 msgstr "diciembre"
 
-msgid "Deck"
+msgid "Decisions"
 msgstr ""
 
 msgid "Declined"
@@ -1717,7 +1717,7 @@ msgstr "Denegar"
 msgid "Depth"
 msgstr "Profundidad"
 
-msgid "Describe how the agent should use the equipped skills"
+msgid "Describe how the agent should use the indicators"
 msgstr ""
 
 msgid "Detrended Price Oscillator"
@@ -2013,9 +2013,6 @@ msgstr "Igual"
 
 msgid "Equal weight"
 msgstr "Mismo peso"
-
-msgid "Equipped {0} / {1}"
-msgstr ""
 
 msgid "Equity"
 msgstr "Capital"
@@ -2402,6 +2399,9 @@ msgstr "Los scripts pesados ya no congelan la app"
 msgid "Heikin Ashi"
 msgstr "Heikin Ashi"
 
+msgid "Held"
+msgstr ""
+
 msgid "Hidden"
 msgstr "Oculto"
 
@@ -2506,6 +2506,9 @@ msgstr "A qué distancia está el precio de su media de 200 días"
 
 msgid "How far the price is above or below its 50-day average"
 msgstr "A qué distancia está el precio de su media de 50 días"
+
+msgid "How the model should read this indicator"
+msgstr ""
 
 msgid "Hull Moving Average"
 msgstr "Media móvil de Hull"
@@ -3644,6 +3647,9 @@ msgstr "No hay datos fundamentales para este mercado."
 msgid "No daily history for this symbol."
 msgstr "No hay historial diario de este símbolo."
 
+msgid "No decisions yet"
+msgstr ""
+
 msgid "No favorites yet"
 msgstr "Aún no hay favoritos"
 
@@ -3885,7 +3891,7 @@ msgstr ""
 msgid "Only once"
 msgstr "Solo una vez"
 
-msgid "Only the equipped skills' plots feed the state. Scripts stay Pine/TS/JS/Python and run in the normal engines."
+msgid "Only this timeframe's bars and the indicators below are fed to the model; the chart's own studies are ignored."
 msgstr ""
 
 msgid "Opacity"
@@ -3937,6 +3943,9 @@ msgstr "Abrir {0} en el editor"
 
 msgid "Open, high, low and close values"
 msgstr "Valores de apertura, máximo, mínimo y cierre"
+
+msgid "Opened"
+msgstr ""
 
 msgid "Opened Order flow"
 msgstr "Abrió el flujo de órdenes"
@@ -4107,6 +4116,9 @@ msgstr "Cuenta simulada {k}"
 
 msgid "Paper accounts"
 msgstr "Cuentas simuladas"
+
+msgid "Paper fills"
+msgstr ""
 
 msgid "Paper trading"
 msgstr "Trading simulado"
@@ -4603,6 +4615,9 @@ msgstr "Tendencia de regresión, Hombro-cabeza-hombro, ABCD, Onda de Elliott, Zo
 
 msgid "Regular"
 msgstr "Normal"
+
+msgid "Rejected"
+msgstr ""
 
 msgid "Rel volume"
 msgstr "Volumen rel."
@@ -5301,9 +5316,6 @@ msgstr "Tamaño según volumen 24h, de {0}"
 msgid "Sized by market cap, from {0}"
 msgstr "Tamaño según capitalización, de {0}"
 
-msgid "Skills"
-msgstr ""
-
 msgid "Slippage"
 msgstr "Deslizamiento"
 
@@ -5803,6 +5815,9 @@ msgstr "Se cortó la conexión. El código sigue valiendo."
 msgid "The connection dropped. Try again."
 msgstr "Se cortó la conexión. Inténtalo de nuevo."
 
+msgid "The console resamples the chart's bars to this timeframe. Chart = follow the chart. A lower timeframe than the chart's cannot be built from it."
+msgstr ""
+
 #, message
 msgid "The data service answered with an error ({c})."
 msgstr "El servicio de datos respondió con un error ({c})."
@@ -6052,9 +6067,6 @@ msgid "Trailing twelve months. For the index: weighted by revenue"
 msgstr "Últimos doce meses. Para el índice: ponderado por ingresos"
 
 msgid "Train now"
-msgstr ""
-
-msgid "Training"
 msgstr ""
 
 msgid "Training in the background"
@@ -6323,6 +6335,9 @@ msgstr "Volumen del área de valor %"
 
 msgid "Values"
 msgstr "Valores"
+
+msgid "Values are computed by the console from OHLCV, not read from the chart. At most 16 plots are used; a note is guidance and is written into the decision trace."
+msgstr ""
 
 msgid "Vert grid lines"
 msgstr "Cuadrícula vert."
@@ -6867,6 +6882,9 @@ msgstr ""
 msgid "{0} h {1} min"
 msgstr "{0} h {1} min"
 
+msgid "{0} has its own model, paper account, HP/MP and log. Switch the chart's symbol to train another."
+msgstr ""
+
 #, message
 msgid "{0} has no values to try."
 msgstr "{0} no tiene valores que probar."
@@ -6887,11 +6905,17 @@ msgstr "{0} más"
 msgid "{0} more trades"
 msgstr "{0} operaciones más"
 
+msgid "{0} of 16 plots used. The note is kept with the setup and the symbol's model."
+msgstr ""
+
 msgid "{0} per contract"
 msgstr "{0} por contrato"
 
 msgid "{0} per order"
 msgstr "{0} por orden"
+
+msgid "{0} plot(s)"
+msgstr ""
 
 #, message
 msgid "{0} runs in {took}."

@@ -555,9 +555,16 @@ impl App {
             } else if part == "screen" {
                 self.layout.tab = Some(crate::shell::Tab::Screener);
                 self.run_screener();
-            } else if part == "ai-deck" {
+            } else if let Some(which) = part.strip_prefix("ai-deck") {
                 self.layout.tab = Some(crate::shell::Tab::Ai);
-                self.layout.panel_h = 340.0;
+                self.layout.panel_h = 420.0;
+                self.ai_console.tab = match which.trim_start_matches(':') {
+                    "inputs" => crate::ai_console::ConsoleTab::Skills,
+                    "log" => crate::ai_console::ConsoleTab::Log,
+                    "train" => crate::ai_console::ConsoleTab::Training,
+                    "setup" => crate::ai_console::ConsoleTab::Settings,
+                    _ => crate::ai_console::ConsoleTab::Deck,
+                };
             } else if let Some(m) = part.strip_prefix("lab:") {
                 self.layout.tab = Some(crate::shell::Tab::Lab);
                 self.lab_autorun(m);

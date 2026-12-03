@@ -8,6 +8,40 @@ use serde::{Deserialize, Serialize};
 
 pub const MAX_RECORDS: usize = 500;
 
+/// What the decision ended as, for the log's groups.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Outcome {
+    #[default]
+    Decision,
+    Open,
+    Hold,
+    Reject,
+    Close,
+}
+
+/// The Log tab's mode: all decisions, or one outcome.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum LogFilter {
+    #[default]
+    All,
+    Open,
+    Hold,
+    Reject,
+}
+
+impl LogFilter {
+    pub const ALL: [LogFilter; 4] = [LogFilter::All, LogFilter::Open, LogFilter::Hold, LogFilter::Reject];
+
+    pub fn accepts(self, outcome: Outcome) -> bool {
+        match self {
+            LogFilter::All => true,
+            LogFilter::Open => matches!(outcome, Outcome::Open | Outcome::Close),
+            LogFilter::Hold => outcome == Outcome::Hold,
+            LogFilter::Reject => outcome == Outcome::Reject,
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum LogKind {
     Input,
@@ -39,6 +73,8 @@ pub struct DecisionRecord {
     pub bar_time: i64,
     pub model_version: u32,
     pub kind: LogKind,
+    #[serde(default)]
+    pub outcome: Outcome,
     pub message: String,
     pub detail: String,
     pub action: String,
@@ -58,6 +94,7 @@ impl DecisionRecord {
             bar_time,
             model_version: 1,
             kind,
+            outcome: Outcome::Decision,
             message: message.into(),
             detail: String::new(),
             action: String::new(),

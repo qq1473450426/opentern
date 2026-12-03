@@ -1633,7 +1633,7 @@ msgstr ""
 msgid "December"
 msgstr ""
 
-msgid "Deck"
+msgid "Decisions"
 msgstr ""
 
 msgid "Declined"
@@ -1717,7 +1717,7 @@ msgstr ""
 msgid "Depth"
 msgstr ""
 
-msgid "Describe how the agent should use the equipped skills"
+msgid "Describe how the agent should use the indicators"
 msgstr ""
 
 msgid "Detrended Price Oscillator"
@@ -2012,9 +2012,6 @@ msgid "Equal"
 msgstr ""
 
 msgid "Equal weight"
-msgstr ""
-
-msgid "Equipped {0} / {1}"
 msgstr ""
 
 msgid "Equity"
@@ -2402,6 +2399,9 @@ msgstr ""
 msgid "Heikin Ashi"
 msgstr ""
 
+msgid "Held"
+msgstr ""
+
 msgid "Hidden"
 msgstr ""
 
@@ -2505,6 +2505,9 @@ msgid "How far the price is above or below its 200-day average"
 msgstr ""
 
 msgid "How far the price is above or below its 50-day average"
+msgstr ""
+
+msgid "How the model should read this indicator"
 msgstr ""
 
 msgid "Hull Moving Average"
@@ -3644,6 +3647,9 @@ msgstr ""
 msgid "No daily history for this symbol."
 msgstr ""
 
+msgid "No decisions yet"
+msgstr ""
+
 msgid "No favorites yet"
 msgstr ""
 
@@ -3885,7 +3891,7 @@ msgstr ""
 msgid "Only once"
 msgstr ""
 
-msgid "Only the equipped skills' plots feed the state. Scripts stay Pine/TS/JS/Python and run in the normal engines."
+msgid "Only this timeframe's bars and the indicators below are fed to the model; the chart's own studies are ignored."
 msgstr ""
 
 msgid "Opacity"
@@ -3936,6 +3942,9 @@ msgid "Open {0} in the editor"
 msgstr ""
 
 msgid "Open, high, low and close values"
+msgstr ""
+
+msgid "Opened"
 msgstr ""
 
 msgid "Opened Order flow"
@@ -4106,6 +4115,9 @@ msgid "Paper account {k}"
 msgstr ""
 
 msgid "Paper accounts"
+msgstr ""
+
+msgid "Paper fills"
 msgstr ""
 
 msgid "Paper trading"
@@ -4602,6 +4614,9 @@ msgid "Regression trend, Head and shoulders, ABCD, Elliott wave, Fib time zone, 
 msgstr ""
 
 msgid "Regular"
+msgstr ""
+
+msgid "Rejected"
 msgstr ""
 
 msgid "Rel volume"
@@ -5301,9 +5316,6 @@ msgstr ""
 msgid "Sized by market cap, from {0}"
 msgstr ""
 
-msgid "Skills"
-msgstr ""
-
 msgid "Slippage"
 msgstr ""
 
@@ -5803,6 +5815,9 @@ msgstr ""
 msgid "The connection dropped. Try again."
 msgstr ""
 
+msgid "The console resamples the chart's bars to this timeframe. Chart = follow the chart. A lower timeframe than the chart's cannot be built from it."
+msgstr ""
+
 #, message
 msgid "The data service answered with an error ({c})."
 msgstr ""
@@ -6052,9 +6067,6 @@ msgid "Trailing twelve months. For the index: weighted by revenue"
 msgstr ""
 
 msgid "Train now"
-msgstr ""
-
-msgid "Training"
 msgstr ""
 
 msgid "Training in the background"
@@ -6322,6 +6334,9 @@ msgid "Value area volume %"
 msgstr ""
 
 msgid "Values"
+msgstr ""
+
+msgid "Values are computed by the console from OHLCV, not read from the chart. At most 16 plots are used; a note is guidance and is written into the decision trace."
 msgstr ""
 
 msgid "Vert grid lines"
@@ -6867,6 +6882,9 @@ msgstr ""
 msgid "{0} h {1} min"
 msgstr ""
 
+msgid "{0} has its own model, paper account, HP/MP and log. Switch the chart's symbol to train another."
+msgstr ""
+
 #, message
 msgid "{0} has no values to try."
 msgstr ""
@@ -6887,10 +6905,16 @@ msgstr ""
 msgid "{0} more trades"
 msgstr ""
 
+msgid "{0} of 16 plots used. The note is kept with the setup and the symbol's model."
+msgstr ""
+
 msgid "{0} per contract"
 msgstr ""
 
 msgid "{0} per order"
+msgstr ""
+
+msgid "{0} plot(s)"
 msgstr ""
 
 #, message

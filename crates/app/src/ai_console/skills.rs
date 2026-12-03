@@ -11,6 +11,7 @@ use serde::{Deserialize, Serialize};
 
 use opentern_ai::snapshot::ChartSnapshot;
 
+#[allow(dead_code)]
 pub const MAX_EQUIPPED: usize = 8;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -260,6 +261,7 @@ pub fn filter_snapshot(mut snap: ChartSnapshot, registry: &SkillRegistry, equipp
 }
 
 /// Equip or unequip, refusing more than MAX_EQUIPPED. Returns whether it changed.
+#[allow(dead_code)]
 pub fn toggle_equipped(equipped: &mut Vec<String>, id: &str) -> bool {
     if let Some(i) = equipped.iter().position(|e| e == id) {
         equipped.remove(i);

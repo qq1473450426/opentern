@@ -1633,7 +1633,7 @@ msgstr "dez"
 msgid "December"
 msgstr "dezembro"
 
-msgid "Deck"
+msgid "Decisions"
 msgstr ""
 
 msgid "Declined"
@@ -1717,7 +1717,7 @@ msgstr "Negar"
 msgid "Depth"
 msgstr "Profundidade"
 
-msgid "Describe how the agent should use the equipped skills"
+msgid "Describe how the agent should use the indicators"
 msgstr ""
 
 msgid "Detrended Price Oscillator"
@@ -2013,9 +2013,6 @@ msgstr "Igual"
 
 msgid "Equal weight"
 msgstr "Pesos iguais"
-
-msgid "Equipped {0} / {1}"
-msgstr ""
 
 msgid "Equity"
 msgstr "Capital"
@@ -2402,6 +2399,9 @@ msgstr "Scripts pesados não travam mais o app"
 msgid "Heikin Ashi"
 msgstr "Heikin Ashi"
 
+msgid "Held"
+msgstr ""
+
 msgid "Hidden"
 msgstr "Oculto"
 
@@ -2506,6 +2506,9 @@ msgstr "A que distância o preço está da média de 200 dias"
 
 msgid "How far the price is above or below its 50-day average"
 msgstr "A que distância o preço está da média de 50 dias"
+
+msgid "How the model should read this indicator"
+msgstr ""
 
 msgid "Hull Moving Average"
 msgstr "Média móvel de Hull"
@@ -3644,6 +3647,9 @@ msgstr "Sem fundamentos para este mercado."
 msgid "No daily history for this symbol."
 msgstr "Sem histórico diário para este símbolo."
 
+msgid "No decisions yet"
+msgstr ""
+
 msgid "No favorites yet"
 msgstr "Nenhum favorito ainda"
 
@@ -3885,7 +3891,7 @@ msgstr ""
 msgid "Only once"
 msgstr "Só uma vez"
 
-msgid "Only the equipped skills' plots feed the state. Scripts stay Pine/TS/JS/Python and run in the normal engines."
+msgid "Only this timeframe's bars and the indicators below are fed to the model; the chart's own studies are ignored."
 msgstr ""
 
 msgid "Opacity"
@@ -3937,6 +3943,9 @@ msgstr "Abrir {0} no editor"
 
 msgid "Open, high, low and close values"
 msgstr "Valores de abertura, máxima, mínima e fechamento"
+
+msgid "Opened"
+msgstr ""
 
 msgid "Opened Order flow"
 msgstr "Abriu o fluxo de ordens"
@@ -4107,6 +4116,9 @@ msgstr "Conta simulada {k}"
 
 msgid "Paper accounts"
 msgstr "Contas simuladas"
+
+msgid "Paper fills"
+msgstr ""
 
 msgid "Paper trading"
 msgstr "Simulador"
@@ -4603,6 +4615,9 @@ msgstr "Tendência de regressão, Ombro-cabeça-ombro, ABCD, Onda de Elliott, Zo
 
 msgid "Regular"
 msgstr "Normal"
+
+msgid "Rejected"
+msgstr ""
 
 msgid "Rel volume"
 msgstr "Volume rel."
@@ -5301,9 +5316,6 @@ msgstr "Tamanho pelo volume 24h, de {0}"
 msgid "Sized by market cap, from {0}"
 msgstr "Tamanho pelo valor de mercado, de {0}"
 
-msgid "Skills"
-msgstr ""
-
 msgid "Slippage"
 msgstr "Slippage"
 
@@ -5803,6 +5815,9 @@ msgstr "A conexão caiu. O código ainda vale."
 msgid "The connection dropped. Try again."
 msgstr "A conexão caiu. Tente de novo."
 
+msgid "The console resamples the chart's bars to this timeframe. Chart = follow the chart. A lower timeframe than the chart's cannot be built from it."
+msgstr ""
+
 #, message
 msgid "The data service answered with an error ({c})."
 msgstr "O serviço de dados respondeu com um erro ({c})."
@@ -6052,9 +6067,6 @@ msgid "Trailing twelve months. For the index: weighted by revenue"
 msgstr "Últimos doze meses. Para o índice: ponderado pela receita"
 
 msgid "Train now"
-msgstr ""
-
-msgid "Training"
 msgstr ""
 
 msgid "Training in the background"
@@ -6323,6 +6335,9 @@ msgstr "Volume da área de valor %"
 
 msgid "Values"
 msgstr "Valores"
+
+msgid "Values are computed by the console from OHLCV, not read from the chart. At most 16 plots are used; a note is guidance and is written into the decision trace."
+msgstr ""
 
 msgid "Vert grid lines"
 msgstr "Grade vert."
@@ -6867,6 +6882,9 @@ msgstr ""
 msgid "{0} h {1} min"
 msgstr "{0} h {1} min"
 
+msgid "{0} has its own model, paper account, HP/MP and log. Switch the chart's symbol to train another."
+msgstr ""
+
 #, message
 msgid "{0} has no values to try."
 msgstr "{0} não tem valores para testar."
@@ -6887,11 +6905,17 @@ msgstr "mais {0}"
 msgid "{0} more trades"
 msgstr "Mais {0} operações"
 
+msgid "{0} of 16 plots used. The note is kept with the setup and the symbol's model."
+msgstr ""
+
 msgid "{0} per contract"
 msgstr "{0} por contrato"
 
 msgid "{0} per order"
 msgstr "{0} por ordem"
+
+msgid "{0} plot(s)"
+msgstr ""
 
 #, message
 msgid "{0} runs in {took}."

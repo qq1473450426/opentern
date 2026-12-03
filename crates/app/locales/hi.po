@@ -1633,7 +1633,7 @@ msgstr "दिस"
 msgid "December"
 msgstr "दिसंबर"
 
-msgid "Deck"
+msgid "Decisions"
 msgstr ""
 
 msgid "Declined"
@@ -1717,7 +1717,7 @@ msgstr "मना करें"
 msgid "Depth"
 msgstr "गहराई"
 
-msgid "Describe how the agent should use the equipped skills"
+msgid "Describe how the agent should use the indicators"
 msgstr ""
 
 msgid "Detrended Price Oscillator"
@@ -2013,9 +2013,6 @@ msgstr "बराबर"
 
 msgid "Equal weight"
 msgstr "बराबर भार"
-
-msgid "Equipped {0} / {1}"
-msgstr ""
 
 msgid "Equity"
 msgstr "इक्विटी"
@@ -2402,6 +2399,9 @@ msgstr "भारी स्क्रिप्ट्स अब ऐप को न�
 msgid "Heikin Ashi"
 msgstr "हाइकिन आशी"
 
+msgid "Held"
+msgstr ""
+
 msgid "Hidden"
 msgstr "छिपा हुआ"
 
@@ -2506,6 +2506,9 @@ msgstr "भाव अपने 200-दिन औसत से कितना �
 
 msgid "How far the price is above or below its 50-day average"
 msgstr "भाव अपने 50-दिन औसत से कितना ऊपर या नीचे है"
+
+msgid "How the model should read this indicator"
+msgstr ""
 
 msgid "Hull Moving Average"
 msgstr "हल मूविंग एवरेज"
@@ -3644,6 +3647,9 @@ msgstr "इस बाज़ार के लिए कंपनी फ़ंड�
 msgid "No daily history for this symbol."
 msgstr "इस सिंबल का दैनिक इतिहास नहीं है।"
 
+msgid "No decisions yet"
+msgstr ""
+
 msgid "No favorites yet"
 msgstr "अभी कोई पसंदीदा नहीं"
 
@@ -3885,7 +3891,7 @@ msgstr ""
 msgid "Only once"
 msgstr "केवल एक बार"
 
-msgid "Only the equipped skills' plots feed the state. Scripts stay Pine/TS/JS/Python and run in the normal engines."
+msgid "Only this timeframe's bars and the indicators below are fed to the model; the chart's own studies are ignored."
 msgstr ""
 
 msgid "Opacity"
@@ -3937,6 +3943,9 @@ msgstr "{0} एडिटर में खोलें"
 
 msgid "Open, high, low and close values"
 msgstr "खुला, उच्च, निम्न और बंद मान"
+
+msgid "Opened"
+msgstr ""
 
 msgid "Opened Order flow"
 msgstr "ऑर्डर फ़्लो खोला"
@@ -4107,6 +4116,9 @@ msgstr "पेपर खाता {k}"
 
 msgid "Paper accounts"
 msgstr "पेपर खाते"
+
+msgid "Paper fills"
+msgstr ""
 
 msgid "Paper trading"
 msgstr "पेपर ट्रेडिंग"
@@ -4603,6 +4615,9 @@ msgstr "रिग्रेशन ट्रेंड, हेड एंड शो�
 
 msgid "Regular"
 msgstr "सामान्य"
+
+msgid "Rejected"
+msgstr ""
 
 msgid "Rel volume"
 msgstr "सापेक्ष वॉल्यूम"
@@ -5301,9 +5316,6 @@ msgstr "24घं वॉल्यूम के अनुसार आकार, {
 msgid "Sized by market cap, from {0}"
 msgstr "मार्केट कैप के अनुसार आकार, {0}"
 
-msgid "Skills"
-msgstr ""
-
 msgid "Slippage"
 msgstr "स्लिपेज"
 
@@ -5803,6 +5815,9 @@ msgstr "कनेक्शन टूट गया। कोड अब भी म
 msgid "The connection dropped. Try again."
 msgstr "कनेक्शन टूट गया। फिर कोशिश करें।"
 
+msgid "The console resamples the chart's bars to this timeframe. Chart = follow the chart. A lower timeframe than the chart's cannot be built from it."
+msgstr ""
+
 #, message
 msgid "The data service answered with an error ({c})."
 msgstr "डेटा सेवा ने त्रुटि दी ({c})।"
@@ -6052,9 +6067,6 @@ msgid "Trailing twelve months. For the index: weighted by revenue"
 msgstr "पिछले बारह महीने। सूचकांक के लिए: आय के अनुसार भारित"
 
 msgid "Train now"
-msgstr ""
-
-msgid "Training"
 msgstr ""
 
 msgid "Training in the background"
@@ -6323,6 +6335,9 @@ msgstr "वैल्यू एरिया वॉल्यूम %"
 
 msgid "Values"
 msgstr "मान"
+
+msgid "Values are computed by the console from OHLCV, not read from the chart. At most 16 plots are used; a note is guidance and is written into the decision trace."
+msgstr ""
 
 msgid "Vert grid lines"
 msgstr "लंबवत ग्रिड"
@@ -6867,6 +6882,9 @@ msgstr ""
 msgid "{0} h {1} min"
 msgstr "{0} घं {1} मि"
 
+msgid "{0} has its own model, paper account, HP/MP and log. Switch the chart's symbol to train another."
+msgstr ""
+
 #, message
 msgid "{0} has no values to try."
 msgstr "{0} में आज़माने के लिए मान नहीं हैं।"
@@ -6887,11 +6905,17 @@ msgstr "{0} और"
 msgid "{0} more trades"
 msgstr "{0} और ट्रेड"
 
+msgid "{0} of 16 plots used. The note is kept with the setup and the symbol's model."
+msgstr ""
+
 msgid "{0} per contract"
 msgstr "{0} प्रति कॉन्ट्रैक्ट"
 
 msgid "{0} per order"
 msgstr "{0} प्रति ऑर्डर"
+
+msgid "{0} plot(s)"
+msgstr ""
 
 #, message
 msgid "{0} runs in {took}."

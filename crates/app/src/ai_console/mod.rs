@@ -5,7 +5,7 @@
 //! for an action, lets the HP/MP + risk gate decide, and executes the result in
 //! an independent paper account. Every step is traced in the decision log.
 
-use std::collections::VecDeque;
+use std::collections::{HashMap, VecDeque};
 use std::path::PathBuf;
 use std::time::Instant;
 
@@ -15,19 +15,21 @@ use opentern_ai::learning::Learner;
 use opentern_ai::paper::{PaperAccount, PaperConfig, Position, Trade};
 use opentern_ai::reward::{RewardConfig, StepOutcome, reward};
 use opentern_ai::sac::{Agent, Transition};
-use opentern_ai::snapshot::{ChartSnapshot, IndicatorSnapshot, PlotSnapshot};
+use opentern_ai::snapshot::ChartSnapshot;
 use opentern_ai::state::{AccountView, BehaviorView, StateBuilder};
 use serde::{Deserialize, Serialize};
 
 use crate::chart::Chart;
 
-use self::decision::{DecisionLog, DecisionRecord, LogKind};
+use self::decision::{DecisionLog, DecisionRecord, LogFilter, LogKind, Outcome};
+use self::features::Setup;
 use self::guard::{Gate, Rejection};
 use self::resource::{ExchangeError, ResourceConfig, Resources};
 use self::skills::SkillRegistry;
 use self::trainer::Trainer;
 
 pub mod decision;
+pub mod features;
 pub mod guard;
 mod panel;
 pub mod resource;
@@ -54,6 +56,88 @@ impl ConsoleTab {
         ConsoleTab::Training,
         ConsoleTab::Settings,
     ];
+}
+
+/// One symbol's paper ledger, restored with the symbol.
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+struct Ledger {
+    balance: f64,
+    realized: f64,
+    peak: f64,
+    drawdown: f32,
+    position: Option<Position>,
+    trades: Vec<Trade>,
+    wins: u32,
+    losses: u32,
+    consecutive_losses: u32,
+    last_result: f32,
+    fees_paid: f64,
+    funding_paid: f64,
+}
+
+impl Ledger {
+    fn of(paper: &PaperAccount) -> Ledger {
+        Ledger {
+            balance: paper.balance,
+            realized: paper.realized,
+            peak: paper.peak,
+            drawdown: paper.drawdown,
+            position: paper.position.clone(),
+            trades: paper.trades.clone(),
+            wins: paper.wins,
+            losses: paper.losses,
+            consecutive_losses: paper.consecutive_losses,
+            last_result: paper.last_result,
+            fees_paid: paper.fees_paid,
+            funding_paid: paper.funding_paid,
+        }
+    }
+
+    fn apply(&self, paper: &mut PaperAccount) {
+        paper.balance = self.balance;
+        paper.realized = self.realized;
+        paper.peak = self.peak.max(paper.balance);
+        paper.drawdown = self.drawdown;
+        paper.position = self.position.clone();
+        paper.trades = self.trades.clone();
+        paper.wins = self.wins;
+        paper.losses = self.losses;
+        paper.consecutive_losses = self.consecutive_losses;
+        paper.last_result = self.last_result;
+        paper.fees_paid = self.fees_paid;
+        paper.funding_paid = self.funding_paid;
+    }
+}
+
+/// Everything that belongs to one symbol: its model's progress, paper account,
+/// resources and indicator setup. A switch stores one and restores the other.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+struct Slot {
+    resources: Resources,
+    setup: Setup,
+    exp: u64,
+    level: u32,
+    model_version: u32,
+    last_action: Option<Action>,
+    last_bar: i64,
+    chart_label: String,
+    ledger: Ledger,
+}
+
+impl Default for Slot {
+    fn default() -> Self {
+        Slot {
+            resources: Resources::new(ResourceConfig::default()),
+            setup: Setup::default(),
+            exp: 0,
+            level: 1,
+            model_version: 1,
+            last_action: None,
+            last_bar: 0,
+            chart_label: String::new(),
+            ledger: Ledger::default(),
+        }
+    }
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -103,6 +187,17 @@ struct Saved {
     chart_label: String,
     #[serde(default = "default_exchange_hp")]
     exchange_hp: f64,
+    /// The console's own timeframe and indicators (not the chart's studies).
+    #[serde(default)]
+    setup: Setup,
+    /// Every other symbol's saved slot, keyed by symbol id.
+    #[serde(default)]
+    symbols: HashMap<String, Slot>,
+    /// The symbol whose slot is in the top-level fields above.
+    #[serde(default)]
+    current_symbol: String,
+    #[serde(default)]
+    log_filter: LogFilter,
 }
 
 fn default_exchange_hp() -> f64 {
@@ -138,6 +233,10 @@ impl Default for Saved {
             last_bar: 0,
             chart_label: String::new(),
             exchange_hp: 100.0,
+            setup: Setup::default(),
+            symbols: HashMap::new(),
+            current_symbol: String::new(),
+            log_filter: LogFilter::All,
         }
     }
 }
@@ -184,6 +283,128 @@ pub struct AiConsole {
     pub exchange_hp: f64,
     /// The chart the console last traded (symbol · timeframe), for the UI.
     pub chart_label: String,
+    /// Console-owned timeframe + indicator selection and notes.
+    pub setup: Setup,
+    /// Per-symbol model/account slots saved in this console.
+    symbols: HashMap<String, Slot>,
+    /// The symbol in the current fields.
+    pub symbol: String,
+    /// In-session learners and replays per symbol (the model files hold the weights).
+    learners: HashMap<String, Learner>,
+    pub models_dir: PathBuf,
+    pub logs_dir: PathBuf,
+    pub log_filter: LogFilter,
+}
+
+fn symbol_slug(symbol: &str) -> String {
+    symbol
+        .chars()
+        .map(|c| {
+            if c.is_ascii_alphanumeric() || c == '-' || c == '_' {
+                c
+            } else {
+                '_'
+            }
+        })
+        .collect()
+}
+
+impl AiConsole {
+    fn current_slot(&self) -> Slot {
+        Slot {
+            resources: self.resources.clone(),
+            setup: self.setup.clone(),
+            exp: self.exp,
+            level: self.level,
+            model_version: self.model_version,
+            last_action: self.last_action.clone(),
+            last_bar: self.last_bar,
+            chart_label: self.chart_label.clone(),
+            ledger: Ledger::of(&self.paper),
+        }
+    }
+
+    fn apply_slot(&mut self, slot: Slot) {
+        self.resources = slot.resources;
+        self.setup = slot.setup;
+        self.exp = slot.exp;
+        self.level = slot.level.max(1);
+        self.model_version = slot.model_version.max(1);
+        self.last_action = slot.last_action;
+        self.last_bar = slot.last_bar;
+        self.chart_label = slot.chart_label;
+        slot.ledger.apply(&mut self.paper);
+    }
+
+    fn reset_slot(&mut self) {
+        self.resources = Resources::new(ResourceConfig::default());
+        self.setup = Setup::default();
+        self.exp = 0;
+        self.level = 1;
+        self.model_version = 1;
+        self.last_action = None;
+        self.last_bar = 0;
+        self.chart_label = String::new();
+        self.paper = PaperAccount::new(self.paper_cfg.clone());
+    }
+
+    /// Switch the console to the active chart's symbol. Each symbol keeps its
+    /// own model, study setup, paper ledger, HP/MP and log; only the live
+    /// symbol trains in the background at a time.
+    pub fn switch_symbol(&mut self, symbol: &str) {
+        if self.symbol == symbol {
+            return;
+        }
+        let old = self.symbol.clone();
+        let first = old.is_empty();
+        if !old.is_empty() {
+            let slot = self.current_slot();
+            self.symbols.insert(old.clone(), slot);
+            self.save_model();
+            let _ = self.log.export(&self.log_path);
+            let old_learner = std::mem::replace(&mut self.learner, Learner::new(Config::default()));
+            self.learners.insert(old, old_learner);
+        }
+        self.symbol = symbol.to_string();
+        self.model_path = self.models_dir.join(format!("{}.bin", symbol_slug(symbol)));
+        self.log_path = self.logs_dir.join(format!("{}.jsonl", symbol_slug(symbol)));
+        if first {
+            // First bind (or a legacy single-model save): the current fields
+            // belong to this first symbol. Load its per-symbol model if one
+            // was already stored, otherwise keep the legacy model.
+            if self.model_path.exists() {
+                self.learner.load(&self.model_path);
+            }
+            self.log = DecisionLog::default();
+        } else {
+            match self.symbols.remove(symbol) {
+                Some(slot) => self.apply_slot(slot),
+                None => self.reset_slot(),
+            }
+            let mut learner = self
+                .learners
+                .remove(symbol)
+                .unwrap_or_else(|| Learner::new(Config::default()));
+            if self.model_path.exists() {
+                learner.load(&self.model_path);
+            }
+            self.learner = learner;
+            self.log = DecisionLog::default();
+        }
+        self.log.load(&self.log_path);
+        self.last_decision = self.log.records.back().cloned();
+        self.last_bar = self.last_bar.max(self.last_decision.as_ref().map_or(0, |r| r.bar_time));
+        self.trainer = None;
+        self.training = false;
+        self.validation.clear();
+        self.pending_validation.clear();
+        self.seen_transitions = 0;
+        self.rejections = 0;
+        self.live_loss = f32::NAN;
+        self.candidate_loss = f32::NAN;
+        self.status = "Ready".into();
+        self.dirty = true;
+    }
 }
 
 impl AiConsole {
@@ -199,11 +420,26 @@ impl AiConsole {
             .filter(|id| skills.get(id).is_some())
             .collect();
         let dir = store.dir().join("ai");
-        let model_path = dir.join("model.bin");
-        let log_path = dir.join("decisions.jsonl");
+        let models_dir = dir.join("models");
+        let logs_dir = dir.join("logs");
+        let _ = std::fs::create_dir_all(&models_dir);
+        let _ = std::fs::create_dir_all(&logs_dir);
+        let current = saved.current_symbol.clone();
+        let model_path = if current.is_empty() {
+            dir.join("model.bin")
+        } else {
+            models_dir.join(format!("{}.bin", symbol_slug(&current)))
+        };
+        let log_path = if current.is_empty() {
+            dir.join("decisions.jsonl")
+        } else {
+            logs_dir.join(format!("{}.jsonl", symbol_slug(&current)))
+        };
         let mut learner = Learner::new(Config::default());
         if model_path.exists() {
             learner.load(&model_path);
+        } else if dir.join("model.bin").exists() && current.is_empty() {
+            learner.load(&dir.join("model.bin"));
         }
         // HP starts as the account's life, so the paper account's opening
         // balance follows the resource setting (1000 by default).
@@ -237,6 +473,13 @@ impl AiConsole {
         AiConsole {
             exchange_hp: saved.exchange_hp,
             chart_label: saved.chart_label.clone(),
+            setup: saved.setup.clone(),
+            symbols: saved.symbols.clone(),
+            symbol: current,
+            learners: HashMap::new(),
+            models_dir,
+            logs_dir,
+            log_filter: saved.log_filter,
             gate: Gate::default(),
             resources: saved.resources,
             skills,
@@ -300,6 +543,10 @@ impl AiConsole {
             last_bar: self.last_bar,
             chart_label: self.chart_label.clone(),
             exchange_hp: self.exchange_hp,
+            setup: self.setup.clone(),
+            symbols: self.symbols.clone(),
+            current_symbol: self.symbol.clone(),
+            log_filter: self.log_filter,
         };
         match serde_json::to_string(&saved) {
             Ok(json) => {
@@ -372,7 +619,7 @@ impl AiConsole {
 
     /// One decision on a new closed bar of the active chart.
     pub fn step(&mut self, chart: &ChartSnapshot) {
-        if !self.running || chart.timestamp == 0 || chart.timestamp == self.last_bar {
+        if !self.running || chart.timestamp == 0 || chart.timestamp == self.last_bar || !chart.bar_closed {
             return;
         }
         let Some(bar) = chart.bars.last().copied() else {
@@ -563,6 +810,15 @@ impl AiConsole {
         } else {
             "FLAT".into()
         };
+        exec_record.outcome = if reject.is_some() {
+            Outcome::Reject
+        } else if execution == "opened" {
+            Outcome::Open
+        } else if execution == "closed" {
+            Outcome::Close
+        } else {
+            Outcome::Hold
+        };
         exec_record.risk = if reject.is_some() {
             "blocked".into()
         } else {
@@ -704,59 +960,11 @@ impl AiConsole {
         self.last_decision = None;
         self.dirty = true;
     }
-}
 
-/// The app's snapshot of one chart, for the console.
-pub fn snapshot(chart: &Chart) -> ChartSnapshot {
-    let bars: Vec<[f32; 5]> = chart
-        .bars
-        .iter()
-        .rev()
-        .take(80)
-        .rev()
-        .map(|b| {
-            [
-                b.open as f32,
-                b.high as f32,
-                b.low as f32,
-                b.close as f32,
-                b.volume as f32,
-            ]
-        })
-        .collect();
-    let mut indicators = Vec::new();
-    for s in &chart.studies {
-        if !s.visible {
-            continue;
-        }
-        let meta = s.meta();
-        let mut plots = Vec::new();
-        for (i, spec) in meta.plots.iter().enumerate() {
-            let Some(values) = s.inst.out.plots.get(i) else {
-                continue;
-            };
-            let recent: Vec<f32> = values.iter().rev().take(64).rev().map(|v| *v as f32).collect();
-            plots.push(PlotSnapshot {
-                name: spec.title.to_string(),
-                values: recent,
-            });
-        }
-        if !plots.is_empty() {
-            indicators.push(IndicatorSnapshot {
-                study_id: s.uid,
-                name: meta.short.to_string(),
-                plots,
-            });
-        }
-    }
-    ChartSnapshot {
-        chart_id: chart.id,
-        symbol: chart.symbol.id.clone(),
-        timeframe: chart.tf.label(),
-        timestamp: chart.bars.last().map_or(0, |b| b.time),
-        bar_closed: chart.complete,
-        bars,
-        indicators,
+    /// Build the console's own market snapshot: its timeframe and the selected
+    /// indicators, computed from the chart's bars. Chart studies are ignored.
+    pub fn snapshot(&self, chart: &Chart) -> Result<ChartSnapshot, String> {
+        features::snapshot(&chart.symbol.id, chart.tf, &chart.bars, chart.complete, &self.setup)
     }
 }
 
@@ -764,10 +972,14 @@ impl crate::app::App {
     /// Called once a frame: one decision on a new closed bar of the active
     /// chart, then the console's own persistence when it changed.
     pub(crate) fn poll_ai_console(&mut self) {
+        let symbol = self.chart.symbol.id.clone();
+        self.ai_console.switch_symbol(&symbol);
         self.ai_console.poll_training();
         if self.ai_console.running {
-            let snap = snapshot(&self.chart);
-            self.ai_console.step(&snap);
+            match self.ai_console.snapshot(&self.chart) {
+                Ok(snap) => self.ai_console.step(&snap),
+                Err(why) => self.ai_console.status = why,
+            }
         }
         if self.ai_console.dirty {
             let console = &mut self.ai_console;
@@ -800,7 +1012,7 @@ mod tests {
     fn the_same_bar_never_decides_twice() {
         let mut d = crate::drive::Driver::new("ai-deck-once");
         d.frame(vec![]);
-        let snap = snapshot(&d.app.chart);
+        let snap = d.app.ai_console.snapshot(&d.app.chart).unwrap();
         if snap.timestamp == 0 {
             return;
         }
@@ -878,10 +1090,50 @@ mod tests {
     }
 
     #[test]
+    fn each_symbol_keeps_its_own_model_ledger_and_inputs() {
+        let dir = std::env::temp_dir().join(format!("opentern-symbol-store-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let mut store = opentern_core::Store::open(&dir).unwrap();
+        let scripts = dir.join("scripts");
+        let mut c = AiConsole::load(&store, &scripts);
+        c.switch_symbol("BTCUSDT");
+        c.resources.frozen_hp = 100.0;
+        c.exp = 42;
+        c.level = 2;
+        c.setup.timeframe = Some(opentern_core::Timeframe::new(1, opentern_core::Unit::Hour));
+        c.paper.balance = 1200.0;
+        c.save(&mut store);
+        c.switch_symbol("ETHUSDT");
+        assert_eq!(c.exp, 0, "another symbol starts with its own model");
+        assert_eq!(c.paper.balance, 1000.0, "and its own paper account");
+        c.exp = 7;
+        c.save(&mut store);
+        // A reload keeps each symbol's slot, and switching back restores it.
+        let mut restored = AiConsole::load(&store, &scripts);
+        restored.switch_symbol("ETHUSDT");
+        assert_eq!(restored.exp, 7);
+        restored.switch_symbol("BTCUSDT");
+        assert_eq!(restored.exp, 42);
+        assert_eq!(restored.resources.frozen_hp, 100.0);
+        assert_eq!(restored.paper.balance, 1200.0);
+        assert_eq!(
+            restored.setup.timeframe,
+            Some(opentern_core::Timeframe::new(1, opentern_core::Unit::Hour))
+        );
+        assert_ne!(
+            restored.model_path,
+            restored.models_dir.join("ETHUSDT.bin").with_extension("tmp")
+        );
+        assert!(restored.models_dir.join("BTCUSDT.bin").exists() || restored.model_path.exists());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
     fn no_energy_blocks_a_new_position() {
         let mut d = crate::drive::Driver::new("ai-deck-mp");
         d.frame(vec![]);
-        let snap = snapshot(&d.app.chart);
+        let snap = d.app.ai_console.snapshot(&d.app.chart).unwrap();
         if snap.timestamp == 0 {
             return;
         }

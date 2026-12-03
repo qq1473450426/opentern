@@ -1633,8 +1633,8 @@ msgstr "12月"
 msgid "December"
 msgstr "十二月"
 
-msgid "Deck"
-msgstr ""
+msgid "Decisions"
+msgstr "决策"
 
 msgid "Declined"
 msgstr "已拒绝"
@@ -1717,7 +1717,7 @@ msgstr "拒绝"
 msgid "Depth"
 msgstr "深度"
 
-msgid "Describe how the agent should use the equipped skills"
+msgid "Describe how the agent should use the indicators"
 msgstr ""
 
 msgid "Detrended Price Oscillator"
@@ -2013,9 +2013,6 @@ msgstr "等权"
 
 msgid "Equal weight"
 msgstr "等权重"
-
-msgid "Equipped {0} / {1}"
-msgstr "已装备 {0} / {1}"
 
 msgid "Equity"
 msgstr "权益"
@@ -2402,6 +2399,9 @@ msgstr "繁重的脚本不再卡住应用"
 msgid "Heikin Ashi"
 msgstr "平均 K 线"
 
+msgid "Held"
+msgstr "持有"
+
 msgid "Hidden"
 msgstr "隐藏"
 
@@ -2506,6 +2506,9 @@ msgstr "价格高于或低于 200 日均线的幅度"
 
 msgid "How far the price is above or below its 50-day average"
 msgstr "价格高于或低于 50 日均线的幅度"
+
+msgid "How the model should read this indicator"
+msgstr ""
 
 msgid "Hull Moving Average"
 msgstr "赫尔移动平均线"
@@ -3644,6 +3647,9 @@ msgstr "此市场没有公司基本面数据。"
 msgid "No daily history for this symbol."
 msgstr "此品种没有日线历史。"
 
+msgid "No decisions yet"
+msgstr "暂无决策"
+
 msgid "No favorites yet"
 msgstr "暂无收藏"
 
@@ -3885,7 +3891,7 @@ msgstr "在线"
 msgid "Only once"
 msgstr "仅一次"
 
-msgid "Only the equipped skills' plots feed the state. Scripts stay Pine/TS/JS/Python and run in the normal engines."
+msgid "Only this timeframe's bars and the indicators below are fed to the model; the chart's own studies are ignored."
 msgstr ""
 
 msgid "Opacity"
@@ -3937,6 +3943,9 @@ msgstr "在编辑器中打开 {0}"
 
 msgid "Open, high, low and close values"
 msgstr "开、高、低、收数值"
+
+msgid "Opened"
+msgstr "开仓"
 
 msgid "Opened Order flow"
 msgstr "已打开订单流"
@@ -4107,6 +4116,9 @@ msgstr "模拟账户 {k}"
 
 msgid "Paper accounts"
 msgstr "模拟账户"
+
+msgid "Paper fills"
+msgstr "模拟成交"
 
 msgid "Paper trading"
 msgstr "模拟交易"
@@ -4603,6 +4615,9 @@ msgstr "回归趋势、头肩形、ABCD、艾略特波浪、斐波那契时间�
 
 msgid "Regular"
 msgstr "常规"
+
+msgid "Rejected"
+msgstr "拒绝"
 
 msgid "Rel volume"
 msgstr "相对成交量"
@@ -5301,9 +5316,6 @@ msgstr "按 24h 成交量定大小，来自 {0}"
 msgid "Sized by market cap, from {0}"
 msgstr "按市值定大小，来自 {0}"
 
-msgid "Skills"
-msgstr "技能"
-
 msgid "Slippage"
 msgstr "滑点"
 
@@ -5803,6 +5815,9 @@ msgstr "连接中断，代码仍然有效。"
 msgid "The connection dropped. Try again."
 msgstr "连接中断，请重试。"
 
+msgid "The console resamples the chart's bars to this timeframe. Chart = follow the chart. A lower timeframe than the chart's cannot be built from it."
+msgstr ""
+
 #, message
 msgid "The data service answered with an error ({c})."
 msgstr "数据服务返回错误 ({c})。"
@@ -6053,9 +6068,6 @@ msgstr "过去十二个月。指数：按营收加权"
 
 msgid "Train now"
 msgstr "立即改进"
-
-msgid "Training"
-msgstr ""
 
 msgid "Training in the background"
 msgstr ""
@@ -6323,6 +6335,9 @@ msgstr "价值区成交量 %"
 
 msgid "Values"
 msgstr "数值"
+
+msgid "Values are computed by the console from OHLCV, not read from the chart. At most 16 plots are used; a note is guidance and is written into the decision trace."
+msgstr ""
 
 msgid "Vert grid lines"
 msgstr "垂直网格线"
@@ -6867,6 +6882,9 @@ msgstr "{0} 决策 · {1} 开仓 · {2} 持有 · {3} 拒绝"
 msgid "{0} h {1} min"
 msgstr "{0} 小时 {1} 分"
 
+msgid "{0} has its own model, paper account, HP/MP and log. Switch the chart's symbol to train another."
+msgstr ""
+
 #, message
 msgid "{0} has no values to try."
 msgstr "{0} 没有可尝试的值。"
@@ -6887,11 +6905,17 @@ msgstr "另外 {0} 个"
 msgid "{0} more trades"
 msgstr "另有 {0} 笔交易"
 
+msgid "{0} of 16 plots used. The note is kept with the setup and the symbol's model."
+msgstr "已使用 {0} / 16 个输入。说明会保存到该商品的设置与模型。"
+
 msgid "{0} per contract"
 msgstr "每张合约 {0}"
 
 msgid "{0} per order"
 msgstr "每笔订单 {0}"
+
+msgid "{0} plot(s)"
+msgstr "{0} 个输入"
 
 #, message
 msgid "{0} runs in {took}."
